@@ -2310,11 +2310,15 @@
         }
         const meta = resolveItemMetadata(raw);
         const matches = findAugmentMatches(raw);
+        const resolvedName = String(meta?.name || '').trim();
         if (uniqueMatchHintEl) {
           const parts = [];
-          if (matches.length > 1) parts.push(`Matches: ${matches.map((m) => m.name).join(' / ')}`);
-          else if (meta.name && meta.name !== raw) parts.push(`Match: ${meta.name}`);
-          if (!selectedFormSlot && meta.slot) parts.push(`Slot: ${meta.slot}`);
+          if (matches.length > 1 && meta?.source !== 'raw') {
+            parts.push(`Matches: ${matches.map((m) => m.name).join(' / ')}`);
+          } else if (meta?.source !== 'raw' && resolvedName && resolvedName !== raw) {
+            parts.push(`Match: ${resolvedName}`);
+          }
+          if (!selectedFormSlot && meta?.slot) parts.push(`Slot: ${meta.slot}`);
           if (parts.length > 0) {
             uniqueMatchHintEl.textContent = parts.join(' • ');
             uniqueMatchHintEl.classList.remove('hidden');
