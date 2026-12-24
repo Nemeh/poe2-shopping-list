@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://cdn.poe2db.tw https://placehold.co data:; connect-src 'none'; object-src 'none'; base-uri 'none';"
+  />
+  <title>PoE 2 Shopping List — Build Planner & Currency Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-main: #0c0d10;
+      --bg-panel: #14161b;
+      --bg-panel-alt: #1b1e25;
+      --border-main: #2a2f3a;
+      --accent: #34d399;
+      --accent-dim: #10b981;
+      --accent-bright: #6ee7b7;
+      --accent-rgb: 52, 211, 153;
+      --accent-dim-rgb: 16, 185, 129;
+      --btn-text: #06130e;
+      --text-main: #eceef2;
+      --text-muted: #98a0b0;
+    }
+    html[data-theme="original"] {
+      --bg-main: #0c0d10;
+      --bg-panel: #14161b;
+      --bg-panel-alt: #1b1e25;
+      --border-main: #2e2a24;
+      --accent: #d4a84f;
+      --accent-dim: #b58934;
+      --accent-bright: #f2cf7e;
+      --accent-rgb: 212, 168, 79;
+      --accent-dim-rgb: 181, 137, 52;
+      --btn-text: #161106;
+      --text-main: #eceef2;
+      --text-muted: #a39d92;
+    }
+    html[data-theme="original"] .border-emerald-400,
+    html[data-theme="original"] .border-emerald-500\/45,
+    html[data-theme="original"] .border-emerald-500\/50,
+    html[data-theme="original"] .hover\:border-emerald-400:hover,
+    html[data-theme="original"] .hover\:border-emerald-500\/60:hover,
+    html[data-theme="original"] .focus\:border-emerald-300:focus,
+    html[data-theme="original"] .focus\:border-emerald-400:focus,
+    html[data-theme="original"] .focus-within\:border-emerald-400:focus-within {
+      border-color: var(--accent) !important;
+    }
+    html[data-theme="original"] .text-emerald-50,
+    html[data-theme="original"] .text-emerald-100,
+    html[data-theme="original"] .text-emerald-200,
+    html[data-theme="original"] .text-emerald-300,
+    html[data-theme="original"] .text-emerald-400,
+    html[data-theme="original"] .hover\:text-emerald-100:hover,
+    html[data-theme="original"] .hover\:text-emerald-200:hover,
+    html[data-theme="original"] .hover\:text-emerald-300:hover,
+    html[data-theme="original"] .focus\:text-emerald-300:focus {
+      color: var(--accent-bright) !important;
+    }
+    html[data-theme="original"] .bg-emerald-300,
+    html[data-theme="original"] .bg-emerald-400 {
+      background-color: var(--accent) !important;
+    }
+    html[data-theme="original"] .bg-emerald-500\/10,
+    html[data-theme="original"] .bg-emerald-500\/15,
+    html[data-theme="original"] .bg-emerald-500\/20,
+    html[data-theme="original"] .bg-emerald-500\/25,
+    html[data-theme="original"] .hover\:bg-emerald-500\/15:hover,
+    html[data-theme="original"] .hover\:bg-emerald-500\/\[0\.04\]:hover {
+      background-color: rgba(var(--accent-rgb), 0.16) !important;
+    }
+    html[data-theme="original"] .shadow-emerald-500\/15 {
+      --tw-shadow-color: rgba(var(--accent-rgb), 0.15) !important;
+    }
+    html[data-theme="original"] .selection\:bg-emerald-500\/30 *::selection,
+    html[data-theme="original"] .selection\:bg-emerald-500\/30::selection {
+      background-color: rgba(var(--accent-rgb), 0.3) !important;
+      color: #fffbeb !important;
+    }
+    html[data-theme="original"] #unassigned-banner {
+      border-color: rgba(var(--accent-rgb), 0.5) !important;
+      background-color: #1f190e !important;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+    }
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+    .poe-glow {
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.14), 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .slot-pill {
+      transition: all 0.14s ease;
+    }
+    .slot-pill:hover {
+      border-color: var(--accent);
+      color: #f9fafb;
+      background-color: rgba(var(--accent-dim-rgb), 0.16);
+    }
+    .slot-pill.active {
+      border-color: var(--accent);
+      background-color: rgba(var(--accent-dim-rgb), 0.24);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35);
+    }
+    .slot-pill.guessed {
+      border-style: dashed;
+      border-color: rgba(var(--accent-rgb), 0.7);
+      background-color: rgba(var(--accent-dim-rgb), 0.12);
+      color: var(--accent-bright);
+    }
+    .emerald-dot {
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .emerald-label {
+      color: var(--accent);
+    }
+    .emerald-bright {
+      color: var(--accent-bright);
+    }
+    .emerald-panel {
+      background-color: var(--bg-panel);
+      border-color: var(--border-main);
+    }
+    .emerald-panel-alt {
+      background-color: var(--bg-panel-alt);
+      border-color: var(--border-main);
+    }
+    .emerald-input {
+      background-color: var(--bg-main);
+      border-color: var(--border-main);
+      color: var(--text-main);
+    }
+    .emerald-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .emerald-btn-primary {
+      background-color: var(--accent-dim);
+      color: var(--btn-text);
+    }
+    .emerald-btn-primary:hover {
+      background-color: var(--accent);
+    }
+    .emerald-slot-frame {
+      border-color: rgba(var(--accent-rgb), 0.32);
+      background-color: rgba(12, 13, 16, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+    }
+    .emerald-thead {
+      background-color: #111318;
+      border-color: var(--border-main);
+      color: var(--accent);
+    }
+    #table-body > tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    #table-body > tr:last-child {
+      border-bottom: none;
+    }
+    .emerald-tfoot-total {
+      background-color: #12141a;
+      color: var(--text-main);
+    }
+    .emerald-tfoot-rem {
+      background-color: #101217;
+      color: var(--accent-bright);
+    }
+    .emerald-tfoot-budget {
+      background-color: #0e1015;
+      color: var(--text-muted);
+    }
+    .emerald-tfoot-budget td:first-child {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .emerald-tfoot-left {
+      background-color: #13161c;
+    }
+    .emerald-tfoot-rates {
+      background-color: #0a0b0e;
+      color: var(--text-muted);
+    }
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c0d10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b303c;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d4454;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    #rune-hover-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      max-width: 300px;
+      padding: 0;
+      border-radius: 6px;
+      background-color: #0b0c0f;
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: var(--text-main);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      font-size: 12px;
+      line-height: 1.35;
+      overflow: hidden;
+    }
+    #rune-hover-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #rune-hover-tooltip .poe-tip-header {
+      padding: 7px 12px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--accent-bright);
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.06), rgba(var(--accent-rgb), 0.22));
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+      text-align: center;
+    }
+    #rune-hover-tooltip .poe-tip-body {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: center;
+    }
+    #rune-hover-tooltip .poe-tip-line {
+      color: #8892ff;
+      font-size: 11.5px;
+    }
+    #rune-hover-tooltip .poe-tip-line strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header & Controls -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2 h-2 rounded-full emerald-dot"></span>
+          <span class="text-xs uppercase tracking-[0.18em] emerald-label font-semibold">Path of Exile 2 • Shopping Lists</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 mt-1">
+          <h1 id="active-list-title" class="font-display text-3xl sm:text-4xl font-bold tracking-wide">
+            Shopping List
+          </h1>
+        </div>
+      </div>
+
+      <!-- Top-Right Theme Switcher & Editable Budget / Exchange Rates -->
+      <div class="flex flex-col items-stretch lg:items-end gap-2 w-full lg:w-auto">
+        <div class="self-end flex items-center gap-1.5">
+          <span
+            id="theme-toast"
+            class="text-xs font-medium emerald-bright opacity-0 -translate-x-1 pointer-events-none transition-all duration-200 select-none"
+            aria-live="polite"
+          ></span>
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+            title="Switch theme (Emerald / Original Gold)"
+            aria-label="Switch theme"
+          >
+            <svg
+              id="theme-toggle-icon"
+              class="w-4 h-4 emerald-bright"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto">
+          <label class="emerald-panel border rounded-xl px-3.5 py-2 flex flex-col">
+            <span class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium flex items-center gap-1">
+              1 <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp" alt="Divine Orb" class="w-6 h-6 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/24x24/0b291e/6ee7b7?text=D';" /> =
+              <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp" alt="Chaos Orb" class="w-6 h-6 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/24x24/0f261d/a7f3d0?text=C';" />
+            </span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <input
+                id="rate-chaos"
+                type="number"
+                min="0.01"
+                step="0.01"
+                class="w-full bg-transparent font-semibold text-base focus:outline-none focus:text-emerald-300"
+              />
+              <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp" alt="Chaos Orb" class="w-10 h-10 shrink-0 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/40x40/0f261d/a7f3d0?text=C';" />
+            </div>
+          </label>
+
+          <label class="emerald-panel border rounded-xl px-3.5 py-2 flex flex-col">
+            <span class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium flex items-center gap-1">
+              1 <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp" alt="Divine Orb" class="w-6 h-6 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/24x24/0b291e/6ee7b7?text=D';" /> =
+              <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp" alt="Exalted Orb" class="w-6 h-6 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/24x24/0e2e22/6ee7b7?text=E';" />
+            </span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <input
+                id="rate-exalted"
+                type="number"
+                min="0.01"
+                step="0.01"
+                class="w-full bg-transparent font-semibold text-base focus:outline-none focus:text-emerald-300"
+              />
+              <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp" alt="Exalted Orb" class="w-10 h-10 shrink-0 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/40x40/0e2e22/6ee7b7?text=E';" />
+            </div>
+          </label>
+
+          <label class="emerald-panel border border-emerald-500/45 rounded-xl px-3.5 py-2 flex flex-col">
+            <span class="text-[11px] uppercase tracking-wider emerald-label font-medium">Total Budget</span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <input
+                id="budget-div"
+                type="number"
+                min="0"
+                step="0.01"
+                class="w-full bg-transparent emerald-bright font-bold text-base focus:outline-none"
+              />
+              <button
+                type="button"
+                id="budget-currency-btn"
+                class="shrink-0 p-0.5 rounded-lg border border-transparent hover:border-emerald-400/60 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                title="Click to change budget currency"
+              >
+                <img
+                  id="budget-currency-icon"
+                  src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp"
+                  alt="Divine Orb"
+                  class="w-10 h-10 shrink-0 object-contain"
+                  onerror="this.onerror=null;this.src='https://placehold.co/40x40/0b291e/6ee7b7?text=D';"
+                />
+              </button>
+            </div>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Multiple Shopping Lists Tabs -->
+    <nav class="flex flex-wrap items-center justify-between gap-2" aria-label="Shopping Lists">
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="list-tabs" class="flex flex-wrap items-center gap-2"></div>
+        <button
+          type="button"
+          id="new-list-btn"
+          class="text-xs px-3 py-1.5 rounded-xl border border-dashed border-emerald-500/50 emerald-panel emerald-label hover:bg-emerald-500/15 hover:border-emerald-400 transition-colors cursor-pointer font-semibold"
+        >
+          + New List
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          id="global-undo-btn"
+          disabled
+          class="text-xs p-2 rounded-xl border border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:text-emerald-200 hover:border-emerald-400/60 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-[var(--text-muted)] disabled:hover:border-[var(--border-main)] transition-colors cursor-pointer inline-flex items-center justify-center"
+          title="Undo last action"
+          aria-label="Undo last action"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="global-redo-btn"
+          disabled
+          class="text-xs p-2 rounded-xl border border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:text-emerald-200 hover:border-emerald-400/60 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-[var(--text-muted)] disabled:hover:border-[var(--border-main)] transition-colors cursor-pointer inline-flex items-center justify-center"
+          title="Redo last undone action"
+          aria-label="Redo last undone action"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 14 5-5-5-5" />
+            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="copy-summary-btn"
+          class="text-xs p-2 rounded-xl border border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:text-emerald-200 hover:border-emerald-400/60 transition-colors cursor-pointer inline-flex items-center justify-center"
+          title="Copy Checklist"
+          aria-label="Copy Checklist"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="export-json-btn"
+          class="text-xs p-2 rounded-xl border border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:text-emerald-200 hover:border-emerald-400/60 transition-colors cursor-pointer inline-flex items-center justify-center"
+          title="Export JSON"
+          aria-label="Export JSON"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="import-json-btn"
+          class="text-xs p-2 rounded-xl border border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:text-emerald-200 hover:border-emerald-400/60 transition-colors cursor-pointer inline-flex items-center justify-center"
+          title="Import JSON"
+          aria-label="Import JSON"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" x2="12" y1="3" y2="15" />
+          </svg>
+        </button>
+        <input id="import-json-file" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </nav>
+
+    <!-- Notice / Toast Banner -->
+    <div id="notice-banner" class="hidden rounded-xl border emerald-panel-alt px-4 py-2.5 text-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="emerald-bright">✦</span>
+        <span id="notice-text"></span>
+        <button
+          type="button"
+          id="notice-undo-btn"
+          class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-lg border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+        >
+          Undo replace
+        </button>
+      </div>
+      <button type="button" id="notice-close" class="text-[var(--text-muted)] hover:text-white text-xs px-2 py-1 rounded-lg hover:bg-white/5">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- Unassigned Slot Quick-Picker Alert -->
+    <section id="unassigned-banner" class="hidden rounded-2xl border border-emerald-400/50 bg-[#0d2119] p-4 sm:p-5 poe-glow space-y-3"></section>
+
+    <!-- Compact Add Item Form -->
+    <section class="emerald-panel border rounded-2xl p-4 sm:p-5 poe-glow space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold uppercase tracking-wider emerald-label">Add Item</h2>
+        <button
+          type="button"
+          id="reset-demo-btn"
+          class="text-xs text-[var(--text-muted)] hover:text-emerald-300 transition-colors px-2.5 py-1 rounded-lg border border-transparent hover:border-[var(--border-main)]"
+          title="Restore default initial data"
+        >
+          Reset Defaults
+        </button>
+      </div>
+
+      <form id="add-item-form" novalidate class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-start">
+          <div class="lg:col-span-3">
+            <label for="item-name" class="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Item Name</label>
+            <input
+              id="item-name"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="e.g. Ingenuity"
+              class="w-full rounded-xl emerald-input border px-3.5 py-1.5 min-h-[54px] text-base placeholder:text-[var(--text-muted)]/50 transition-colors"
+            />
+            <p id="unique-match-hint" class="hidden text-[11px] text-emerald-300/90 mt-1 min-h-[16px] whitespace-nowrap overflow-hidden text-ellipsis" aria-live="polite"></p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <span class="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Currency</span>
+            <div id="currency-inputs-group" class="grid grid-cols-3 gap-2 rounded-xl transition-colors">
+              <label
+                data-currency-box="div"
+                class="flex items-center gap-2 rounded-xl emerald-input border px-2.5 py-1.5 min-h-[54px] focus-within:border-emerald-400 transition-all cursor-text"
+                title="Divine Orb"
+              >
+                <input
+                  id="item-price-div"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="w-full min-w-0 bg-transparent text-base focus:outline-none tabular-nums"
+                />
+                <img
+                  src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp"
+                  alt="Divine Orb"
+                  class="w-10 h-10 shrink-0 object-contain"
+                  onerror="this.onerror=null;this.src='https://placehold.co/40x40/0b291e/6ee7b7?text=D';"
+                />
+              </label>
+
+              <label
+                data-currency-box="c"
+                class="flex items-center gap-2 rounded-xl emerald-input border px-2.5 py-1.5 min-h-[54px] focus-within:border-emerald-400 transition-all cursor-text"
+                title="Chaos Orb"
+              >
+                <input
+                  id="item-price-c"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="w-full min-w-0 bg-transparent text-base focus:outline-none tabular-nums"
+                />
+                <img
+                  src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp"
+                  alt="Chaos Orb"
+                  class="w-10 h-10 shrink-0 object-contain"
+                  onerror="this.onerror=null;this.src='https://placehold.co/40x40/0f261d/a7f3d0?text=C';"
+                />
+              </label>
+
+              <label
+                data-currency-box="ex"
+                class="flex items-center gap-2 rounded-xl emerald-input border px-2.5 py-1.5 min-h-[54px] focus-within:border-emerald-400 transition-all cursor-text"
+                title="Exalted Orb"
+              >
+                <input
+                  id="item-price-ex"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="w-full min-w-0 bg-transparent text-base focus:outline-none tabular-nums"
+                />
+                <img
+                  src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp"
+                  alt="Exalted Orb"
+                  class="w-10 h-10 shrink-0 object-contain"
+                  onerror="this.onerror=null;this.src='https://placehold.co/40x40/0e2e22/6ee7b7?text=E';"
+                />
+              </label>
+            </div>
+            <p id="currency-preview" class="text-[11px] text-[var(--text-muted)] mt-1 min-h-[16px] tabular-nums"></p>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="item-gold" class="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Gold Cost</label>
+            <input
+              id="item-gold"
+              type="number"
+              min="0"
+              step="0.1"
+              class="w-full rounded-xl emerald-input border px-3.5 py-1.5 min-h-[54px] text-base transition-colors"
+            />
+            <p class="text-[11px] mt-1 min-h-[16px]" aria-hidden="true"></p>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="item-notes" class="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Notes / Variant</label>
+            <input
+              id="item-notes"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="e.g. 2 sockets"
+              class="w-full rounded-xl emerald-input border px-3.5 py-1.5 min-h-[54px] text-base placeholder:text-[var(--text-muted)]/50 placeholder:text-ellipsis"
+            />
+            <p class="text-[11px] mt-1 min-h-[16px]" aria-hidden="true"></p>
+          </div>
+        </div>
+
+        <div id="tier-suggestions" class="hidden items-center gap-1.5 whitespace-nowrap overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Clickable Slot Picker for New Item -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="space-y-1.5 flex-1 rounded-xl border emerald-slot-frame px-3.5 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider emerald-label font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                  Equipment Slot
+                </span>
+                <span id="selected-slot-hint" class="text-xs emerald-bright font-medium">Leave unselected to pick later</span>
+              </div>
+              <button
+                type="button"
+                id="reset-slot-order-btn"
+                class="hidden text-[11px] text-[var(--text-muted)] hover:text-emerald-300 px-2 py-0.5 rounded-md border border-transparent hover:border-[var(--border-main)] transition-colors cursor-pointer"
+                title="Revert equipment slot order to default"
+              >
+                Reset Order
+              </button>
+            </div>
+            <div id="form-slot-pills" class="grid grid-cols-3 sm:grid-cols-6 gap-1"></div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <input
+                id="custom-slot-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="New custom slot (e.g. Charm)"
+                class="w-full max-w-[240px] rounded-lg emerald-input border px-2.5 py-1 text-xs placeholder:text-[var(--text-muted)]/50"
+              />
+              <button
+                type="button"
+                id="add-custom-slot-btn"
+                class="shrink-0 px-2.5 py-1 rounded-lg border border-emerald-500/45 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                + Add Slot
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="shrink-0 px-5 py-2.5 rounded-xl emerald-btn-primary font-semibold text-sm transition-colors shadow-lg shadow-emerald-500/15 cursor-pointer"
+          >
+            + Add to List
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Main Shopping List Table -->
+    <section class="emerald-panel border rounded-2xl overflow-hidden poe-glow">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-main)] bg-[#101217]">
+        <span class="text-xs uppercase tracking-wider text-[var(--text-muted)] font-medium">Shopping List</span>
+        <label class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <span>Sort by</span>
+          <select
+            id="sort-by-select"
+            class="rounded-lg emerald-input border px-2.5 py-1 text-xs text-[var(--text-main)] cursor-pointer"
+          >
+            <option value="equip" selected>Equip-Order (Default)</option>
+            <option value="socket">Socket / Dependency Order</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="status">Status (Unbought First)</option>
+          </select>
+        </label>
+      </div>
+      <div class="overflow-x-auto lg:overflow-x-clip">
+        <table class="w-full text-left border-collapse table-fixed min-w-[820px]">
+          <thead>
+            <tr class="emerald-thead border-b text-xs uppercase tracking-wider font-semibold">
+              <th class="py-3 px-2.5 w-[18%]">Item</th>
+              <th class="py-3 px-2.5 w-[12%] text-center">Notes / Variant</th>
+              <th class="py-3 px-2.5 w-[13%] text-center">Slot</th>
+              <th class="py-3 px-2.5 w-[13%] text-center">Base Price</th>
+              <th class="py-3 px-2.5 w-[8%] text-center">
+                <span class="inline-flex items-center justify-center" title="Divine">
+                  <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp" alt="Divine Orb" class="w-8 h-8 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/32x32/0b291e/6ee7b7?text=D';" />
+                </span>
+              </th>
+              <th class="py-3 px-2.5 w-[8%] text-center">
+                <span class="inline-flex items-center justify-center" title="Chaos">
+                  <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp" alt="Chaos Orb" class="w-8 h-8 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/32x32/0f261d/a7f3d0?text=C';" />
+                </span>
+              </th>
+              <th class="py-3 px-2.5 w-[8%] text-center">
+                <span class="inline-flex items-center justify-center" title="Exalted">
+                  <img src="https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp" alt="Exalted Orb" class="w-8 h-8 object-contain" onerror="this.onerror=null;this.src='https://placehold.co/32x32/0e2e22/6ee7b7?text=E';" />
+                </span>
+              </th>
+              <th class="py-3 px-2.5 w-[8%] text-center">Gold</th>
+              <th class="py-3 px-2.5 w-[17%] text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="text-sm sm:text-base"></tbody>
+          <tfoot id="table-foot" class="border-t border-white/[0.06] text-sm sm:text-base"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--text-muted)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4">
+      <p>Single-equip slots (Weapon 1, Weapon 2, Shield, Helmet, Body Armour, Gloves, Boots, Belt, Amulet) automatically replace older items in that slot.</p>
+      <p>Click any cell to edit • Click <span class="text-emerald-100 font-medium">Status</span> to toggle Bought/Planned • Data saved locally</p>
+    </footer>
+  </div>
+
+  <!-- Delete List Confirmation Modal -->
+  <div id="delete-list-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md emerald-panel border border-red-500/40 rounded-2xl p-5 sm:p-6 poe-glow space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
+        <h3 class="font-display text-lg font-bold text-red-400">Delete Shopping List</h3>
+        <button type="button" id="delete-list-modal-close" class="text-[var(--text-muted)] hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/5 cursor-pointer">✕</button>
+      </div>
+      <p class="text-sm">
+        Are you sure you want to delete <span id="delete-list-name-label" class="font-semibold emerald-bright"></span>? This cannot be undone.
+      </p>
+      <div>
+        <label for="delete-confirm-input" class="block text-xs text-[var(--text-muted)] mb-1.5">
+          Type <span class="font-semibold text-white">delete</span> to confirm
+        </label>
+        <input id="delete-confirm-input" type="text" autocomplete="off" placeholder="delete" class="w-full rounded-xl emerald-input border px-3.5 py-2 text-sm placeholder:text-[var(--text-muted)]/50 focus:border-red-400" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-main)]">
+        <button type="button" id="delete-list-cancel-btn" class="px-4 py-2 rounded-xl border border-[var(--border-main)] text-sm text-[var(--text-muted)] hover:text-white hover:bg-white/5 transition-colors cursor-pointer">Cancel</button>
+        <button type="button" id="delete-list-confirm-btn" disabled class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:bg-red-950/60 disabled:text-red-300/50 disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors cursor-pointer">Delete List</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New List Name Modal -->
+  <div id="new-list-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md emerald-panel border border-emerald-500/45 rounded-2xl p-5 sm:p-6 poe-glow space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
+        <h3 class="font-display text-lg font-bold emerald-bright">New Shopping List</h3>
+        <button type="button" id="new-list-modal-close" class="text-[var(--text-muted)] hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/5 cursor-pointer">✕</button>
+      </div>
+      <form id="new-list-form" class="space-y-4">
+        <div>
+          <label for="new-list-name-input" class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5">List Name</label>
+          <input id="new-list-name-input" type="text" autocomplete="off" placeholder="Default: Shopping List" class="w-full rounded-xl emerald-input border px-3.5 py-2 text-sm placeholder:text-[var(--text-muted)]/50 focus:border-emerald-400" />
+          <p id="new-list-error" class="hidden text-xs text-red-400 mt-1.5">Please enter a name for your shopping list.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-main)]">
+          <button type="button" id="new-list-cancel-btn" class="px-4 py-2 rounded-xl border border-[var(--border-main)] text-sm text-[var(--text-muted)] hover:text-white hover:bg-white/5 transition-colors cursor-pointer">Cancel</button>
+          <button type="submit" id="new-list-confirm-btn" class="px-5 py-2 rounded-xl emerald-btn-primary font-semibold text-sm transition-colors cursor-pointer">Create List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Replace Slot Confirmation Modal -->
+  <div id="replace-slot-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md emerald-panel border border-emerald-500/45 rounded-2xl p-5 sm:p-6 poe-glow space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border-main)] pb-3">
+        <h3 class="font-display text-lg font-bold emerald-bright">Replace Equipped Item?</h3>
+        <button type="button" id="replace-slot-modal-close" class="text-[var(--text-muted)] hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/5 cursor-pointer">✕</button>
+      </div>
+      <p id="replace-slot-message" class="text-sm leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-main)]">
+        <button type="button" id="replace-slot-cancel-btn" class="px-4 py-2 rounded-xl border border-[var(--border-main)] text-sm text-[var(--text-muted)] hover:text-white hover:bg-white/5 transition-colors cursor-pointer">Cancel</button>
+        <button type="button" id="replace-slot-confirm-btn" class="px-5 py-2 rounded-xl emerald-btn-primary font-semibold text-sm transition-colors cursor-pointer">Replace Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme-aware hover tooltip for rune tier chips -->
+  <div id="rune-hover-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'poe2_shopping_list_v1';
+      const MULTI_STORAGE_KEY = 'poe2_shopping_lists_v2';
+      const THEME_STORAGE_KEY = 'poe2_theme_preference_v1';
+      const CUSTOM_SLOTS_STORAGE_KEY = 'poe2_custom_slots_v1';
+      const SLOT_ORDER_STORAGE_KEY = 'poe2_slot_order_v1';
+
+      const BASE_SLOTS = [
+        { key: 'Weapon 1', label: 'Weapon 1', single: true },
+        { key: 'Weapon 2', label: 'Weapon 2', single: true },
+        { key: 'Shield', label: 'Shield', single: true },
+        { key: 'Helmet', label: 'Helmet', single: true },
+        { key: 'Body Armour', label: 'Body Armour', single: true },
+        { key: 'Gloves', label: 'Gloves', single: true },
+        { key: 'Boots', label: 'Boots', single: true },
+        { key: 'Belt', label: 'Belt', single: true },
+        { key: 'Amulet', label: 'Amulet', single: true },
+        { key: 'Ring', label: 'Ring', single: false },
+        { key: 'Jewel', label: 'Jewel', single: false },
+        { key: 'Charm', label: 'Charm', single: false },
+        { key: 'Flask', label: 'Flask', single: false },
+        { key: 'Augment', label: 'Augment', single: false },
+        { key: 'Skill Gem', label: 'Skill Gem', single: false },
+        { key: '—', label: 'Unslotted (—)', single: false },
+      ];
+
+      const KNOWN_UNIQUES = {
+        'blood price': { name: 'Blood Price', slot: 'Helmet' },
+        'beast spark': { name: 'Beast Spark', slot: 'Jewel' },
+        'astramentis': { name: 'Astramentis', slot: 'Amulet' },
+        'defiance of destiny': { name: 'Defiance of Destiny', slot: 'Amulet' },
+        "ventor's gamble": { name: "Ventor's Gamble", slot: 'Ring' },
+        'morior invictus': { name: 'Morior Invictus', slot: 'Body Armour' },
+        "mahuxotl's machination": { name: "Mahuxotl's Machination", slot: 'Shield' },
+        'ingenuity': { name: 'Ingenuity', slot: 'Belt' },
+        'darkness enthroned': { name: 'Darkness Enthroned', slot: 'Belt' },
+        'against the darkness': { name: 'Against the Darkness', slot: 'Jewel' },
+        'melting maelstrom': { name: 'Melting Maelstrom', slot: 'Flask' },
+        'bramblejack': { name: 'Bramblejack', slot: 'Body Armour' },
+        "jiquani's thesis": { name: "Jiquani's Thesis", slot: 'Augment' },
+        "atziri's disdain": { name: "Atziri's Disdain", slot: 'Helmet' },
+        'crown of eyes': { name: 'Crown of Eyes', slot: 'Helmet' },
+        'black sun crest': { name: 'Black Sun Crest', slot: 'Helmet' },
+        'mask of the stitched demon': { name: 'Mask of the Stitched Demon', slot: 'Helmet' },
+        'svalinn': { name: 'Svalinn', slot: 'Shield' },
+        'crest of desire': { name: 'Crest of Desire', slot: 'Amulet' },
+        'carnage heart': { name: 'Carnage Heart', slot: 'Amulet' },
+        'eye of chayula': { name: 'Eye of Chayula', slot: 'Amulet' },
+        'sidhebreath': { name: 'Sidhebreath', slot: 'Amulet' },
+        'fixed fate': { name: 'Fixed Fate', slot: 'Amulet' },
+        'hand of wisdom and action': { name: 'Hand of Wisdom and Action', slot: 'Gloves' },
+        'snakebite': { name: 'Snakebite', slot: 'Gloves' },
+        "painter's servant": { name: "Painter's Servant", slot: 'Gloves' },
+        'facebreaker': { name: 'Facebreaker', slot: 'Gloves' },
+        'tangent leap': { name: 'Tangent Leap', slot: 'Boots' },
+        'bubonic trail': { name: 'Bubonic Trail', slot: 'Boots' },
+        'andvarius': { name: 'Andvarius', slot: 'Ring' },
+        "oriath's end": { name: "Oriath's End", slot: 'Flask' },
+        'widowhail': { name: 'Widowhail', slot: 'Weapon 1' },
+        'marohi erqi': { name: 'Marohi Erqi', slot: 'Weapon 1' },
+        'redbeak': { name: 'Redbeak', slot: 'Weapon 1' },
+        'tangletongue': { name: 'Tangletongue', slot: 'Weapon 1' },
+        'time-lost jewel': { name: 'Time-Lost Jewel', slot: 'Jewel' },
+        'grand spectrum': { name: 'Grand Spectrum', slot: 'Jewel' },
+        'controlled metamorphosis': { name: 'Controlled Metamorphosis', slot: 'Jewel' },
+        'from nothing': { name: 'From Nothing', slot: 'Jewel' },
+        'megalomaniac': { name: 'Megalomaniac', slot: 'Jewel' },
+        "hinekora's sight": { name: "Hinekora's Sight", slot: 'Amulet' },
+        "yriel's fostering": { name: "Yriel's Fostering", slot: 'Body Armour' },
+        "titucius' span": { name: "Titucius' Span", slot: 'Shield' },
+        'singularity': { name: 'Singularity', slot: 'Weapon 1' },
+        'headhunter': { name: 'Headhunter', slot: 'Belt' },
+        'mageblood': { name: 'Mageblood', slot: 'Belt' },
+        "kaom's heart": { name: "Kaom's Heart", slot: 'Body Armour' },
+        'lightning coil': { name: 'Lightning Coil', slot: 'Body Armour' },
+        'carcass jack': { name: 'Carcass Jack', slot: 'Body Armour' },
+        'the brass dome': { name: 'The Brass Dome', slot: 'Body Armour' },
+        'cloak of flame': { name: 'Cloak of Flame', slot: 'Body Armour' },
+        'belly of the beast': { name: 'Belly of the Beast', slot: 'Body Armour' },
+        "meginord's girdle": { name: "Meginord's Girdle", slot: 'Belt' },
+        'perandus blazon': { name: 'Perandus Blazon', slot: 'Belt' },
+        'goldrim': { name: 'Goldrim', slot: 'Helmet' },
+        'leer cast': { name: 'Leer Cast', slot: 'Helmet' },
+        'veil of the night': { name: 'Veil of the Night', slot: 'Helmet' },
+        'wanderlust': { name: 'Wanderlust', slot: 'Boots' },
+        'bones of ullr': { name: 'Bones of Ullr', slot: 'Boots' },
+        "thief's torment": { name: "Thief's Torment", slot: 'Ring' },
+        'dream fragments': { name: 'Dream Fragments', slot: 'Ring' },
+        'lifesprig': { name: 'Lifesprig', slot: 'Weapon 1' },
+        'quill rain': { name: 'Quill Rain', slot: 'Weapon 1' },
+        'voltaxic rift': { name: 'Voltaxic Rift', slot: 'Weapon 1' },
+      };
+
+      const ITEM_ALIASES = {};
+
+      const ITEM_CATALOG = [
+        { name: 'Ingenuity', slot: 'Belt', keywords: ['ing', 'ingenuity'] },
+        { name: 'Darkness Enthroned', slot: 'Belt', keywords: ['darkness', 'enthroned'] },
+        { name: 'Astramentis', slot: 'Amulet', keywords: ['astra', 'astramentis'] },
+        { name: 'Defiance of Destiny', slot: 'Amulet', keywords: ['dod', 'defiance', 'destiny'] },
+        { name: 'Crest of Desire', slot: 'Amulet', keywords: ['crest', 'desire'] },
+        { name: 'Carnage Heart', slot: 'Amulet', keywords: ['carnage', 'heart'] },
+        { name: 'Eye of Chayula', slot: 'Amulet', keywords: ['chayula', 'eye'] },
+        { name: 'Sidhebreath', slot: 'Amulet', keywords: ['sidhe', 'breath'] },
+        { name: 'Fixed Fate', slot: 'Amulet', keywords: ['fixed', 'fate'] },
+        { name: "Hinekora's Sight", slot: 'Amulet', keywords: ['hinekora', 'sight'] },
+        { name: 'Nihility', slot: 'Amulet', keywords: ['nihility'] },
+        { name: "Dragonfang's Flight", slot: 'Amulet', keywords: ['dragonfang', 'flight'] },
+        { name: 'Presence of Chayula', slot: 'Amulet', keywords: ['presence', 'chayula'] },
+        { name: "Atziri's Disdain", slot: 'Helmet', keywords: ['atziri', 'disdain'] },
+        { name: 'Blood Price', slot: 'Helmet', keywords: ['blood', 'price'] },
+        { name: 'Crown of Eyes', slot: 'Helmet', keywords: ['crown', 'eyes'] },
+        { name: 'Black Sun Crest', slot: 'Helmet', keywords: ['black sun', 'crest'] },
+        { name: 'Mask of the Stitched Demon', slot: 'Helmet', keywords: ['stitched', 'demon', 'mask'] },
+        { name: 'Morior Invictus', slot: 'Body Armour', keywords: ['morior', 'invictus'] },
+        { name: 'Bramblejack', slot: 'Body Armour', keywords: ['bram', 'bramble', 'jack'] },
+        { name: "Yriel's Fostering", slot: 'Body Armour', keywords: ['yriel', 'fostering'] },
+        { name: "Mahuxotl's Machination", slot: 'Shield', keywords: ['mahuxotl', 'machination'] },
+        { name: 'Svalinn', slot: 'Shield', keywords: ['svalinn'] },
+        { name: 'Grand Spectrum', slot: 'Jewel', keywords: ['grand', 'spectrum'] },
+        { name: 'Controlled Metamorphosis', slot: 'Jewel', keywords: ['metamorphosis'] },
+        { name: 'From Nothing', slot: 'Jewel', keywords: ['from nothing'] },
+        { name: 'Megalomaniac', slot: 'Jewel', keywords: ['megalomaniac'] },
+        { name: 'Primordial Might', slot: 'Jewel', keywords: ['primordial', 'might'] },
+        { name: "Jiquani's Thesis", slot: 'Augment', keywords: ['jiquani', 'thesis', 'augment'] },
+        { name: 'Cobalt Jewel', slot: 'Jewel', keywords: ['cobalt'] },
+        { name: 'Crimson Jewel', slot: 'Jewel', keywords: ['crimson'] },
+        { name: 'Viridian Jewel', slot: 'Jewel', keywords: ['viridian'] },
+        { name: 'Melting Maelstrom', slot: 'Flask', keywords: ['maelstrom', 'melting'] },
+        { name: "Oriath's End", slot: 'Flask', keywords: ['oriath', 'end'] },
+        { name: 'Widowhail', slot: 'Weapon 1', keywords: ['widowhail', 'bow'] },
+        { name: 'Marohi Erqi', slot: 'Weapon 1', keywords: ['marohi', 'mace'] },
+        { name: 'Redbeak', slot: 'Weapon 1', keywords: ['redbeak'] },
+        { name: 'Tangletongue', slot: 'Weapon 1', keywords: ['tangle', 'tongue'] },
+        { name: 'Singularity', slot: 'Weapon 1', keywords: ['singularity'] },
+        { name: 'Headhunter', slot: 'Belt', keywords: ['hh', 'headhunter'] },
+        { name: 'Mageblood', slot: 'Belt', keywords: ['mb', 'mageblood'] },
+        { name: "Kaom's Heart", slot: 'Body Armour', keywords: ['kaom', 'heart'] },
+        { name: 'Lightning Coil', slot: 'Body Armour', keywords: ['coil', 'lightning'] },
+        { name: 'The Brass Dome', slot: 'Body Armour', keywords: ['brass', 'dome'] },
+        { name: 'Cloak of Flame', slot: 'Body Armour', keywords: ['cloak', 'flame'] },
+        { name: 'Goldrim', slot: 'Helmet', keywords: ['goldrim'] },
+        { name: 'Wanderlust', slot: 'Boots', keywords: ['wanderlust'] },
+        { name: "Thief's Torment", slot: 'Ring', keywords: ['thief', 'torment'] },
+        { name: 'Dream Fragments', slot: 'Ring', keywords: ['dream', 'fragments'] },
+        { name: 'Lifesprig', slot: 'Weapon 1', keywords: ['lifesprig'] },
+        { name: 'Quill Rain', slot: 'Weapon 1', keywords: ['quill', 'rain'] },
+        { name: 'Voltaxic Rift', slot: 'Weapon 1', keywords: ['voltaxic', 'rift'] },
+        { name: 'Iron Rune', slot: 'Augment', keywords: ['iron rune', 'lesser iron', 'greater iron', 'perfect iron'] },
+        { name: 'Body Rune', slot: 'Augment', keywords: ['body rune', 'lesser body', 'greater body', 'perfect body'] },
+        { name: 'Mind Rune', slot: 'Augment', keywords: ['mind rune', 'lesser mind', 'greater mind', 'perfect mind'] },
+        { name: 'Rebirth Rune', slot: 'Augment', keywords: ['rebirth rune', 'lesser rebirth', 'greater rebirth'] },
+        { name: 'Inspiration Rune', slot: 'Augment', keywords: ['inspiration rune', 'lesser inspiration', 'greater inspiration'] },
+        { name: 'Stone Rune', slot: 'Augment', keywords: ['stone rune', 'lesser stone', 'greater stone'] },
+        { name: 'Vision Rune', slot: 'Augment', keywords: ['vision rune', 'lesser vision', 'greater vision'] },
+        { name: 'Desert Rune', slot: 'Augment', keywords: ['desert rune', 'lesser desert', 'greater desert'] },
+        { name: 'Glacial Rune', slot: 'Augment', keywords: ['glacial rune', 'lesser glacial', 'greater glacial'] },
+        { name: 'Storm Rune', slot: 'Augment', keywords: ['storm rune', 'lesser storm', 'greater storm', 'perfect storm'] },
+        { name: 'Soul Core of Jiquani', slot: 'Augment', keywords: ['jiquani', 'soul core', 'mana leech'] },
+        { name: 'Soul Core of Zalatl', slot: 'Augment', keywords: ['zalatl', 'soul core', 'fire res'] },
+        { name: 'Soul Core of Tacati', slot: 'Augment', keywords: ['tacati', 'soul core', 'chaos res'] },
+        { name: 'Soul Core of Opiloti', slot: 'Augment', keywords: ['opiloti', 'soul core', 'move speed'] },
+        { name: 'Soul Core of Topotahn', slot: 'Augment', keywords: ['topotahn', 'soul core', 'shock'] },
+        { name: 'Soul Core of Quipolatl', slot: 'Augment', keywords: ['quipolatl', 'soul core', 'max mana'] },
+        { name: 'Soul Core of Tzamoto', slot: 'Augment', keywords: ['tzamoto', 'soul core', 'max life'] },
+        { name: 'Soul Core of Xopec', slot: 'Augment', keywords: ['xopec', 'soul core', 'max es'] },
+        { name: 'Soul Core of Azcapa', slot: 'Augment', keywords: ['azcapa', 'soul core', 'rarity'] },
+        { name: 'Soul Core of Citaqualotl', slot: 'Augment', keywords: ['citaqualotl', 'soul core', 'all res'] },
+        { name: 'Soul Core of Puhuarte', slot: 'Augment', keywords: ['puhuarte', 'soul core', 'ignite'] },
+        { name: 'Soul Core of Ticaba', slot: 'Augment', keywords: ['ticaba', 'soul core', 'crit'] },
+        { name: 'Soul Core of Atmohua', slot: 'Augment', keywords: ['atmohua', 'soul core', 'armour'] },
+        { name: 'Soul Core of Cholotl', slot: 'Augment', keywords: ['cholotl', 'soul core', 'bleed'] },
+        { name: 'Soul Core of Zantipi', slot: 'Augment', keywords: ['zantipi', 'soul core', 'thorns'] },
+        { name: 'Soul Core of Katal', slot: 'Augment', keywords: ['katal', 'soul core', 'ailment'] },
+        { name: 'Soul Core of Ephij', slot: 'Augment', keywords: ['ephij', 'soul core', 'cast speed'] },
+        { name: 'Idol of the Martyr', slot: 'Augment', keywords: ['martyr', 'idol', 'spirit'] },
+        { name: 'Rabbit Idol', slot: 'Augment', keywords: ['rabbit', 'idol', 'rarity'] },
+      ];
+
+      const DEFAULT_STATE = {
+        rates: { chaosPerDiv: null, exaltedPerDiv: null },
+        budgetDiv: 0,
+        budgetCurrency: 'div',
+        items: [],
+      };
+
+      const SINGLE_EQUIP_SLOTS = new Set([
+        'Weapon 1', 'Weapon 2', 'Shield', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet',
+      ]);
+
+      const CURRENCY_ICONS = {
+        div: { src: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyModValues.webp', alt: 'Divine Orb', fallback: 'https://placehold.co/40x40/0b291e/6ee7b7?text=D' },
+        c: { src: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyRerollRare.webp', alt: 'Chaos Orb', fallback: 'https://placehold.co/40x40/0f261d/a7f3d0?text=C' },
+        ex: { src: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyAddModToRare.webp', alt: 'Exalted Orb', fallback: 'https://placehold.co/40x40/0e2e22/6ee7b7?text=E' },
+      };
+
+      const RUNE_FAMILIES = [
+        'Iron Rune', 'Body Rune', 'Mind Rune', 'Rebirth Rune', 'Inspiration Rune',
+        'Stone Rune', 'Vision Rune', 'Desert Rune', 'Glacial Rune', 'Storm Rune',
+        'Soul Core of Jiquani', 'Soul Core of Zalatl', 'Soul Core of Tacati', 'Soul Core of Opiloti',
+        'Soul Core of Topotahn', 'Soul Core of Quipolatl', 'Soul Core of Tzamoto', 'Soul Core of Xopec',
+        'Soul Core of Azcapa', 'Soul Core of Citaqualotl', 'Soul Core of Puhuarte', 'Soul Core of Ticaba',
+        'Soul Core of Atmohua', 'Soul Core of Cholotl', 'Soul Core of Zantipi', 'Soul Core of Katal',
+        'Soul Core of Ephij',
+        "Farrul's Rune of the Chase", "Farrul's Rune of the Hunt", "Farrul's Rune of Grace",
+        "Saqawal's Rune of the Sky", "Saqawal's Rune of Erosion", "Saqawal's Rune of Memory",
+        "Craiceann's Rune of Warding", "Craiceann's Rune of Recovery",
+        "Fenumus' Rune of Agony", "Fenumus' Rune of Spinning", "Fenumus' Rune of Draining",
+        'Idol of the Martyr', 'Rabbit Idol',
+      ];
+
+      const RUNE_TIER_CONFIG = {
+        'Iron Rune': true,
+        'Body Rune': true,
+        'Mind Rune': true,
+        'Rebirth Rune': false,
+        'Inspiration Rune': false,
+        'Stone Rune': false,
+        'Vision Rune': false,
+        'Desert Rune': false,
+        'Glacial Rune': false,
+        'Storm Rune': true,
+      };
+
+      const PERFECT_RUNE_FAMILIES = new Set(
+        Object.entries(RUNE_TIER_CONFIG).filter(([, hasPerfect]) => hasPerfect).map(([family]) => family)
+      );
+
+      const TIERED_RUNE_FAMILIES = new Set(Object.keys(RUNE_TIER_CONFIG));
+
+      const RUNE_TIER_STATS = {
+        'Lesser Iron Rune': { armour: '14% AR/EV/ES', martial: '20% Phys', caster: '20% Spell Dmg' },
+        'Iron Rune': { armour: '16% AR/EV/ES', martial: '25% Phys', caster: '25% Spell Dmg' },
+        'Greater Iron Rune': { armour: '20% AR/EV/ES', martial: '30% Phys', caster: '30% Spell Dmg' },
+        'Perfect Iron Rune': { armour: '24% AR/EV/ES', martial: '35% Phys', caster: '35% Spell Dmg' },
+        'Lesser Body Rune': { armour: '14% Life', martial: 'Phys→Fire', caster: 'Phys→Fire' },
+        'Body Rune': { armour: '16% Life', martial: 'Phys→Fire', caster: 'Phys→Fire' },
+        'Greater Body Rune': { armour: '20% Life', martial: 'Phys→Fire', caster: 'Phys→Fire' },
+        'Perfect Body Rune': { armour: '24% Life', martial: 'Phys→Fire', caster: 'Phys→Fire' },
+        'Lesser Mind Rune': { armour: '14% Mana', martial: 'Spell Dmg', caster: 'Spell Dmg' },
+        'Mind Rune': { armour: '16% Mana', martial: 'Spell Dmg', caster: 'Spell Dmg' },
+        'Greater Mind Rune': { armour: '20% Mana', martial: 'Spell Dmg', caster: 'Spell Dmg' },
+        'Perfect Mind Rune': { armour: '24% Mana', martial: 'Spell Dmg', caster: 'Spell Dmg' },
+        'Lesser Rebirth Rune': { armour: '14% Life Regen', martial: 'Life/Kill', caster: 'Life/Kill' },
+        'Rebirth Rune': { armour: '16% Life Regen', martial: 'Life/Kill', caster: 'Life/Kill' },
+        'Greater Rebirth Rune': { armour: '20% Life Regen', martial: 'Life/Kill', caster: 'Life/Kill' },
+        'Lesser Inspiration Rune': { armour: '14% Mana Regen', martial: 'Mana/Kill', caster: 'Mana/Kill' },
+        'Inspiration Rune': { armour: '16% Mana Regen', martial: 'Mana/Kill', caster: 'Mana/Kill' },
+        'Greater Inspiration Rune': { armour: '20% Mana Regen', martial: 'Mana/Kill', caster: 'Mana/Kill' },
+        'Lesser Stone Rune': { armour: '14% Stun Thresh', martial: 'Stun Build', caster: 'Stun Build' },
+        'Stone Rune': { armour: '16% Stun Thresh', martial: 'Stun Build', caster: 'Stun Build' },
+        'Greater Stone Rune': { armour: '20% Stun Thresh', martial: 'Stun Build', caster: 'Stun Build' },
+        'Lesser Vision Rune': { armour: '14% Acc', martial: 'inc Acc', caster: 'inc Acc' },
+        'Vision Rune': { armour: '16% Acc', martial: 'inc Acc', caster: 'inc Acc' },
+        'Greater Vision Rune': { armour: '20% Acc', martial: 'inc Acc', caster: 'inc Acc' },
+        'Lesser Desert Rune': { armour: '14% Fire Res', martial: 'Fire Dmg', caster: 'Fire Dmg' },
+        'Desert Rune': { armour: '16% Fire Res', martial: 'Fire Dmg', caster: 'Fire Dmg' },
+        'Greater Desert Rune': { armour: '20% Fire Res', martial: 'Fire Dmg', caster: 'Fire Dmg' },
+        'Lesser Glacial Rune': { armour: '14% Cold Res', martial: 'Cold Dmg', caster: 'Cold Dmg' },
+        'Glacial Rune': { armour: '16% Cold Res', martial: 'Cold Dmg', caster: 'Cold Dmg' },
+        'Greater Glacial Rune': { armour: '20% Cold Res', martial: 'Cold Dmg', caster: 'Cold Dmg' },
+        'Lesser Storm Rune': { armour: '14% Light Res', martial: 'Light Dmg', caster: 'Light Dmg' },
+        'Storm Rune': { armour: '16% Light Res', martial: 'Light Dmg', caster: 'Light Dmg' },
+        'Greater Storm Rune': { armour: '20% Light Res', martial: 'Light Dmg', caster: 'Light Dmg' },
+        'Perfect Storm Rune': { armour: '24% Light Res', martial: 'Light Dmg', caster: 'Light Dmg' },
+        "Farrul's Rune of the Chase": { armour: '5% Move Speed (Boots)', martial: '10% CDR (Boots)' },
+        "Farrul's Rune of the Hunt": { martial: '50% Attack Dmg vs Rare/Unique' },
+        "Farrul's Rune of Grace": { armour: '8% Deflection while moving (Boots)' },
+        "Saqawal's Rune of the Sky": { martial: '5% Extra All Elem Dmg', caster: '7% Extra All Elem Dmg' },
+        "Saqawal's Rune of Erosion": { armour: '25% Exposure Effect (Helmet)' },
+        "Saqawal's Rune of Memory": { armour: 'Helmet' },
+        "Craiceann's Rune of Warding": { armour: '50% reduced Curse effect (Body Armour)' },
+        "Craiceann's Rune of Recovery": { armour: '30% ES Recharge Rate (Body Armour)' },
+        "Fenumus' Rune of Agony": { martial: '13% Extra Chaos Dmg', caster: '13% Extra Chaos Dmg' },
+        "Fenumus' Rune of Spinning": { armour: '8% Cast Speed (Gloves)' },
+        "Fenumus' Rune of Draining": { armour: '20% Withered Magnitude (Gloves)' },
+        'Soul Core of Jiquani': { armour: '5% max Life (Body Armour)', martial: 'Recover 5% max Life on Kill' },
+        'Soul Core of Zalatl': { armour: '5% max Mana (Helmet)', martial: 'Recover 4% max Mana on Kill' },
+        'Soul Core of Tacati': { armour: '+13% Chaos Res', martial: '25% Poison Magnitude' },
+        'Soul Core of Opiloti': { armour: '25% Pin Duration (Helmet)', martial: '40% Bleed Magnitude' },
+        'Soul Core of Topotahn': { armour: '25% reduced Non-Dmg Ailment effect (Boots)', martial: 'Pen 25% Elem Res' },
+        'Soul Core of Quipolatl': { armour: '15% reduced Slow potency (Boots)', martial: '5% Attack Speed' },
+        'Soul Core of Tzamoto': { armour: '+2% Max Cold Res (Helmet)', martial: '60% Freeze Buildup' },
+        'Soul Core of Xopec': { armour: '+2% Max Light Res (Boots)', martial: '25% Shock Magnitude' },
+        'Soul Core of Azcapa': { armour: '10% Gold Qty (Gloves)', martial: '+15 Spirit' },
+        'Soul Core of Citaqualotl': { armour: '+6% all Elem Res', martial: '40% Elem Attack Dmg' },
+        'Soul Core of Puhuarte': { armour: '+2% Max Fire Res (Gloves)', martial: '40% Ignite Magnitude' },
+        'Soul Core of Ticaba': { armour: '50% reduced Crit Dmg taken (Body Armour/Shield)', martial: '+5% Crit Dmg Bonus' },
+        'Soul Core of Atmohua': { armour: '40% Req → Str', martial: '40% Req → Str' },
+        'Soul Core of Cholotl': { armour: '40% Req → Dex', martial: '40% Req → Dex' },
+        'Soul Core of Zantipi': { armour: '40% Req → Int', martial: '40% Req → Int' },
+        'Soul Core of Katal': {},
+        'Soul Core of Ephij': {},
+        "Jiquani's Thesis": {
+          armour: 'Helmet: +1 max Mana per 3 Item Armour\nGloves: ES Recharge after 2000 Mana spent (2s CD)\nBoots: Move Speed mods apply to ES Recharge',
+        },
+        'Idol of the Martyr': { martial: '-25% Spirit, +40% Meta Energy', caster: '-25% Spirit, +40% Meta Energy', armour: '-40% Presence AoE, +25% Aura Mag (Sceptres)' },
+        'Rabbit Idol': { martial: '15% Spirit (Sceptres)', armour: '12% Rarity (Body Armour)' },
+      };
+
+      RUNE_FAMILIES.forEach((fam) => {
+        if (!RUNE_TIER_STATS[fam]) RUNE_TIER_STATS[fam] = {};
+      });
+
+      function isAugmentName(name) {
+        const raw = String(name || '').trim();
+        if (!raw) return false;
+        const lower = raw.toLowerCase().replace(/\s+/g, ' ');
+        if (lower === "jiquani's thesis") return true;
+        const stripped = lower.replace(/^(lesser|greater|perfect)\s+/i, '').trim();
+        return RUNE_FAMILIES.some((fam) => {
+          const fl = fam.toLowerCase();
+          return lower === fl || stripped === fl || lower.endsWith(` ${fl}`);
+        });
+      }
+
+      function getRuneTierStatLabel(altName) {
+        const entry = RUNE_TIER_STATS[altName];
+        if (!entry) return '';
+        const martial = entry.martial ?? entry.weapon ?? '';
+        const caster = entry.caster ?? entry.weapon ?? '';
+        const armour = entry.armour ?? '';
+        const formatSlotLine = (defaultLabel, text) => {
+          const raw = String(text || '').trim();
+          if (!raw) return '';
+          if (raw.includes('\n') || /^(Helmets|Gloves|Boots|Body Armours|Shields|Sceptres|Wands|Staves|Martial Weapons?)\s*:/i.test(raw)) {
+            return raw.replace(/\bBody Armours\b/gi, 'Body Armour').replace(/\bHelmets\b/gi, 'Helmet').replace(/\bShields\b/gi, 'Shield');
+          }
+          const match = raw.match(/^(.*?)\s*\((Body Armours\/Shields|Body Armours|Body Armour|Helmets|Helmet|Boots|Gloves|Shields|Sceptres|Sceptre)\)$/i);
+          if (match) {
+            const normalizedSlot = match[2].replace(/\bBody Armours\b/gi, 'Body Armour').replace(/\bHelmets\b/gi, 'Helmet').replace(/\bShields\b/gi, 'Shield');
+            return `${normalizedSlot}: ${match[1].trim()}`;
+          }
+          return `${defaultLabel}: ${raw}`;
+        };
+        const lines = [];
+        if (martial) lines.push(formatSlotLine('Martial Weapon', martial));
+        if (caster && caster !== martial) lines.push(formatSlotLine('Wand/Staff', caster));
+        if (armour) lines.push(formatSlotLine('Armour', armour));
+        return lines.join('\n');
+      }
+
+      function getAugmentTooltipData(itemName) {
+        const raw = String(itemName || '').trim();
+        if (!raw) return null;
+        const resolved = resolveItemMetadata(raw);
+        const strippedRaw = raw.replace(/^(lesser|greater|perfect)\s+/i, '').trim();
+        const candidates = [String(resolved?.name || '').trim(), raw, strippedRaw].filter(Boolean);
+        if (!candidates.some((c) => isAugmentName(c))) return null;
+
+        for (const candidate of candidates) {
+          if (RUNE_TIER_STATS[candidate]) return { title: candidate, body: getRuneTierStatLabel(candidate) };
+          const lower = candidate.toLowerCase().replace(/\s+/g, ' ');
+          const matchedKey = Object.keys(RUNE_TIER_STATS).find((k) => k.toLowerCase() === lower);
+          if (matchedKey) return { title: matchedKey, body: getRuneTierStatLabel(matchedKey) };
+        }
+        return null;
+      }
+
+      function cloneDefault(obj) {
+        if (typeof structuredClone === 'function') {
+          try { return structuredClone(obj); } catch (_) {}
+        }
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizeLookup(str) {
+        return String(str || '').toLowerCase().replace(/[’']/g, "'").replace(/\bthese\b/g, 'thesis').replace(/\s+/g, ' ').trim();
+      }
+
+      function compactLookup(str) {
+        return normalizeLookup(str).replace(/[^a-z0-9]/g, '');
+      }
+
+      function isSubsequence(needle, haystack) {
+        if (!needle || !haystack || needle.length > haystack.length) return false;
+        let i = 0;
+        for (let j = 0; j < haystack.length && i < needle.length; j++) {
+          if (needle[i] === haystack[j]) i++;
+        }
+        return i === needle.length;
+      }
+
+      function boundedEditDistance(a, b, maxDist = 2) {
+        if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
+        const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+          const curr = [i];
+          let rowMin = i;
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            const val = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+            curr.push(val);
+            if (val < rowMin) rowMin = val;
+          }
+          if (rowMin > maxDist) return maxDist + 1;
+          for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+        }
+        return prev[b.length];
+      }
+
+      function inferSlotFromName(name) {
+        const l = String(name || '').toLowerCase();
+        if (l.includes('rune') || l.includes('soul core') || l.includes('idol') || l.includes('thesis')) return 'Augment';
+        if (l.includes('jewel')) return 'Jewel';
+        if (l.includes('flask')) return 'Flask';
+        if (l.includes('charm')) return 'Charm';
+        if (l.includes('ring')) return 'Ring';
+        if (l.includes('amulet')) return 'Amulet';
+        if (l.includes('belt')) return 'Belt';
+        if (l.includes('boots')) return 'Boots';
+        if (l.includes('gloves')) return 'Gloves';
+        if (l.includes('helmet') || l.includes('mask') || l.includes('crown')) return 'Helmet';
+        if (l.includes('shield')) return 'Shield';
+        return '';
+      }
+
+      function formatItemName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+      }
+
+      function findAugmentMatches(rawQuery) {
+        const q = normalizeLookup(rawQuery);
+        if (!q) return [];
+        const qCompact = compactLookup(q);
+        const results = [];
+        const seen = new Set();
+
+        const addMatch = (name, slot, score) => {
+          const key = normalizeLookup(name);
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          results.push({ name, slot: slot || inferSlotFromName(name) || '', score });
+        };
+
+        const qTokens = q.split(' ').filter(Boolean);
+
+        const scoreCandidate = (candidate, keywords = [], isUnique = false) => {
+          const c = normalizeLookup(candidate);
+          if (!c) return 0;
+          const cCompact = compactLookup(c);
+          if (c === q || (qCompact && cCompact === qCompact)) return 1000;
+          if (c.startsWith(q) || (qCompact && cCompact.startsWith(qCompact))) return 900;
+          const words = c.split(/[^a-z0-9']+/).filter(Boolean);
+          if (words.some((w) => w.startsWith(q))) return 800;
+          if (qTokens.length > 1 && qTokens.every((t) => c.includes(t))) return 700;
+          if (Array.isArray(keywords)) {
+            for (const kw of keywords) {
+              const k = normalizeLookup(kw);
+              const kCompact = compactLookup(k);
+              if (!k) continue;
+              if (k === q || (qCompact && kCompact === qCompact)) return 760;
+              if (q.length >= 2 && (k.startsWith(q) || (qCompact && kCompact.startsWith(qCompact)))) return 640;
+            }
+          }
+          if (q.length >= 6) {
+            const maxDist = q.length >= 8 ? 2 : 1;
+            const distFull = boundedEditDistance(qCompact, cCompact, maxDist);
+            if (distFull <= maxDist) return (isUnique ? 680 : 580) - distFull * 25;
+            for (const w of words) {
+              if (w.length >= 5) {
+                const distWord = boundedEditDistance(q, w, maxDist);
+                if (distWord <= maxDist) return (isUnique ? 620 : 540) - distWord * 25;
+              }
+            }
+          }
+          if (isUnique && qCompact.length >= 3 && qCompact.length <= 6 && isSubsequence(qCompact, cCompact)) return 520;
+          if (q.length >= 4 && c.includes(q)) return 500;
+          return 0;
+        };
+
+        for (const entry of ITEM_CATALOG) {
+          const isUnique = Object.values(KNOWN_UNIQUES).some((u) => normalizeLookup(u.name) === normalizeLookup(entry.name));
+          const score = scoreCandidate(entry.name, entry.keywords, isUnique);
+          if (score > 0) addMatch(entry.name, entry.slot, score);
+        }
+        for (const [key, val] of Object.entries(KNOWN_UNIQUES)) {
+          const score = Math.max(scoreCandidate(key, [], true), scoreCandidate(val.name, [], true));
+          if (score > 0) addMatch(val.name, val.slot, score + 15);
+        }
+        for (const fam of RUNE_FAMILIES) {
+          const score = scoreCandidate(fam, [], false);
+          if (score > 0) addMatch(fam, 'Augment', score);
+        }
+
+        results.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+        return results.slice(0, 8).map(({ name, slot }) => ({ name, slot }));
+      }
+
+      function resolveItemMetadata(rawName) {
+        const trimmed = String(rawName || '').trim();
+        const key = normalizeLookup(trimmed);
+        if (!key) return { name: '', slot: '', source: 'none' };
+        if (KNOWN_UNIQUES[key]) return { name: KNOWN_UNIQUES[key].name, slot: KNOWN_UNIQUES[key].slot, source: 'unique' };
+        if (ITEM_ALIASES[key]) return { name: ITEM_ALIASES[key].name, slot: ITEM_ALIASES[key].slot, source: 'alias' };
+        const matches = findAugmentMatches(key);
+        if (matches.length > 0) {
+          const exact = matches.find((m) => normalizeLookup(m.name) === key);
+          const prefix = matches.find((m) => normalizeLookup(m.name).startsWith(key));
+          const chosen = exact || prefix || matches[0];
+          const isUnique = Object.values(KNOWN_UNIQUES).some((u) => normalizeLookup(u.name) === normalizeLookup(chosen.name));
+          return { name: chosen.name, slot: chosen.slot, source: isUnique ? 'unique' : 'catalog' };
+        }
+        return { name: formatItemName(trimmed), slot: inferSlotFromName(trimmed), source: 'raw' };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtNum(val, { allowDecimals = true } = {}) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n === 0) return '—';
+        if (!allowDecimals) return Math.round(n).toLocaleString();
+        return (Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      }
+
+      function fmtGold(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return '—';
+        return `${fmtNum(n, { allowDecimals: true })}k`;
+      }
+
+      function currencyIconHtml(currency, sizeClass = 'w-6 h-6') {
+        const meta = CURRENCY_ICONS[currency] || CURRENCY_ICONS.div;
+        return `<img src="${escapeHtml(meta.src)}" alt="${escapeHtml(meta.alt)}" class="${escapeHtml(sizeClass)} inline-block shrink-0 object-contain" onerror="this.onerror=null;this.src='${escapeHtml(meta.fallback)}';" />`;
+      }
+
+      function sanitizeId(rawId, fallbackPrefix, index) {
+        const clean = String(rawId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+        return clean || `${fallbackPrefix}-${index + 1}`;
+      }
+
+      function clampText(val, maxLen, fallback = '') {
+        if (typeof val !== 'string') return fallback;
+        const trimmed = val.trim();
+        return trimmed ? trimmed.slice(0, maxLen) : fallback;
+      }
+
+      function sanitizeAppData(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        const MAX_LISTS = 50;
+        const MAX_ITEMS_PER_LIST = 500;
+        const lists = Array.isArray(raw.lists) ? raw.lists.slice(0, MAX_LISTS) : [];
+        const seenListIds = new Set();
+        const cleanLists = lists
+          .filter((l) => l && typeof l === 'object' && !Array.isArray(l))
+          .map((l, idx) => {
+            let listId = sanitizeId(l.id, 'list', idx);
+            if (seenListIds.has(listId)) listId = `${listId}-${idx + 1}`;
+            seenListIds.add(listId);
+
+            const rawItems = Array.isArray(l.items) ? l.items.slice(0, MAX_ITEMS_PER_LIST) : [];
+            const seenItemIds = new Set();
+            const cleanItems = rawItems
+              .filter((it) => it && typeof it === 'object' && !Array.isArray(it))
+              .map((it, i) => {
+                let itemId = sanitizeId(it.id, `item-${idx}`, i);
+                if (seenItemIds.has(itemId)) itemId = `${itemId}-${i + 1}`;
+                seenItemIds.add(itemId);
+                return {
+                  id: itemId,
+                  name: clampText(it.name, 120, 'Unnamed Item'),
+                  notes: clampText(it.notes, 160, '—'),
+                  slot: clampText(it.slot, 60, ''),
+                  basePrice: Number.isFinite(Number(it.basePrice)) && Number(it.basePrice) >= 0 ? Math.min(Number(it.basePrice), 1e12) : 0,
+                  baseCurrency: ['div', 'c', 'ex'].includes(it.baseCurrency) ? it.baseCurrency : 'div',
+                  goldCost: Number.isFinite(Number(it.goldCost)) && Number(it.goldCost) >= 0 ? Math.min(Number(it.goldCost), 1e12) : 0,
+                  bought: Boolean(it.bought),
+                };
+              });
+
+            return {
+              id: listId,
+              name: clampText(l.name, 80, `Shopping List ${idx + 1}`),
+              rates: {
+                chaosPerDiv: Number.isFinite(Number(l.rates?.chaosPerDiv)) && Number(l.rates.chaosPerDiv) > 0 ? Math.min(Number(l.rates.chaosPerDiv), 1e9) : null,
+                exaltedPerDiv: Number.isFinite(Number(l.rates?.exaltedPerDiv)) && Number(l.rates.exaltedPerDiv) > 0 ? Math.min(Number(l.rates.exaltedPerDiv), 1e9) : null,
+              },
+              budgetDiv: Number.isFinite(Number(l.budgetDiv)) && Number(l.budgetDiv) > 0 ? Math.min(Number(l.budgetDiv), 1e12) : null,
+              budgetCurrency: ['div', 'c', 'ex'].includes(l.budgetCurrency) ? l.budgetCurrency : 'div',
+              items: cleanItems,
+            };
+          });
+        if (cleanLists.length === 0) return null;
+        const normalizedActiveId = sanitizeId(raw.activeListId, 'list', 0);
+        const activeListId = cleanLists.some((l) => l.id === normalizedActiveId) ? normalizedActiveId : cleanLists[0].id;
+        return { activeListId, lists: cleanLists };
+      }
+
+      function loadInitialAppData() {
+        try {
+          const multiRaw = localStorage.getItem(MULTI_STORAGE_KEY);
+          if (multiRaw) {
+            const parsed = sanitizeAppData(JSON.parse(multiRaw));
+            if (parsed) return parsed;
+          }
+        } catch (_) {}
+        try {
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            const parsed = sanitizeAppData({
+              activeListId: 'shopping-list',
+              lists: [{ id: 'shopping-list', name: 'Shopping List', ...legacy }],
+            });
+            if (parsed) return parsed;
+          }
+        } catch (_) {}
+        return {
+          activeListId: 'shopping-list',
+          lists: [
+            { id: 'shopping-list', name: 'Shopping List', ...cloneDefault(DEFAULT_STATE) },
+          ],
+        };
+      }
+
+      let SLOTS = BASE_SLOTS.map((s) => ({ ...s }));
+      let hasCustomSlotOrder = false;
+
+      function loadCustomSlotsAndOrder() {
+        let customKeys = [];
+        try {
+          const rawCustom = JSON.parse(localStorage.getItem(CUSTOM_SLOTS_STORAGE_KEY) || '[]');
+          if (Array.isArray(rawCustom)) customKeys = rawCustom.filter((k) => typeof k === 'string' && k.trim()).map((k) => k.trim());
+        } catch (_) {}
+        let savedOrder = [];
+        try {
+          const rawOrder = JSON.parse(localStorage.getItem(SLOT_ORDER_STORAGE_KEY) || '[]');
+          if (Array.isArray(rawOrder)) savedOrder = rawOrder.filter((k) => typeof k === 'string' && k.trim());
+        } catch (_) {}
+        const mapByKey = new Map(BASE_SLOTS.map((s) => [s.key, { ...s }]));
+        customKeys.forEach((key) => {
+          if (!mapByKey.has(key)) mapByKey.set(key, { key, label: key, single: false, custom: true });
+        });
+        const ordered = [];
+        savedOrder.forEach((key) => {
+          if (mapByKey.has(key)) {
+            ordered.push(mapByKey.get(key));
+            mapByKey.delete(key);
+          }
+        });
+        mapByKey.forEach((slot) => ordered.push(slot));
+        SLOTS = ordered;
+        hasCustomSlotOrder = savedOrder.length > 0;
+      }
+
+      function saveCustomSlots() {
+        try { localStorage.setItem(CUSTOM_SLOTS_STORAGE_KEY, JSON.stringify(SLOTS.filter((s) => s.custom).map((s) => s.key))); } catch (_) {}
+      }
+
+      function saveSlotOrder() {
+        try { localStorage.setItem(SLOT_ORDER_STORAGE_KEY, JSON.stringify(SLOTS.map((s) => s.key))); } catch (_) {}
+      }
+
+      function addCustomSlot(rawLabel) {
+        const label = String(rawLabel || '').trim();
+        if (!label) return false;
+        if (SLOTS.some((s) => s.key.toLowerCase() === label.toLowerCase())) {
+          showNotice(`Slot "${label}" already exists.`);
+          return false;
+        }
+        SLOTS.push({ key: label, label, single: false, custom: true });
+        SLOT_ORDER = new Map(SLOTS.map((s, i) => [s.key, i]));
+        saveCustomSlots();
+        saveSlotOrder();
+        renderAll();
+        showNotice(`Added custom slot "${label}".`);
+        return true;
+      }
+
+      function deleteCustomSlot(key) {
+        const idx = SLOTS.findIndex((s) => s.key === key && s.custom);
+        if (idx === -1) return;
+        SLOTS.splice(idx, 1);
+        SLOT_ORDER = new Map(SLOTS.map((s, i) => [s.key, i]));
+        if (selectedFormSlot === key) selectedFormSlot = '';
+        saveCustomSlots();
+        saveSlotOrder();
+        renderAll();
+        showNotice(`Removed custom slot "${key}".`);
+      }
+
+      function resetSlotOrder() {
+        const customSlots = SLOTS.filter((s) => s.custom);
+        SLOTS = [...BASE_SLOTS.map((s) => ({ ...s })), ...customSlots];
+        SLOT_ORDER = new Map(SLOTS.map((s, i) => [s.key, i]));
+        hasCustomSlotOrder = false;
+        try { localStorage.removeItem(SLOT_ORDER_STORAGE_KEY); } catch (_) {}
+        renderAll();
+        showNotice('Reset slot order to default.');
+      }
+
+      loadCustomSlotsAndOrder();
+      let SLOT_ORDER = new Map(SLOTS.map((s, i) => [s.key, i]));
+
+      let appData = loadInitialAppData();
+      function getActiveList() {
+        if (!appData || !Array.isArray(appData.lists) || appData.lists.length === 0) {
+          appData = {
+            activeListId: 'shopping-list',
+            lists: [{ id: 'shopping-list', name: 'Shopping List', ...cloneDefault(DEFAULT_STATE) }],
+          };
+        }
+        return appData.lists.find((l) => l.id === appData.activeListId) || appData.lists[0];
+      }
+      let state = getActiveList();
+
+      function saveState() {
+        try { localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+      }
+
+      function convertPrice(price, currency) {
+        const p = Number(price) || 0;
+        const cPerD = Number.isFinite(Number(state?.rates?.chaosPerDiv)) && Number(state.rates.chaosPerDiv) > 0 ? Number(state.rates.chaosPerDiv) : 25;
+        const exPerD = Number.isFinite(Number(state?.rates?.exaltedPerDiv)) && Number(state.rates.exaltedPerDiv) > 0 ? Number(state.rates.exaltedPerDiv) : 302;
+        if (currency === 'c') return { div: p / cPerD, c: p, ex: (p / cPerD) * exPerD };
+        if (currency === 'ex') return { div: p / exPerD, c: (p / exPerD) * cPerD, ex: p };
+        return { div: p, c: p * cPerD, ex: p * exPerD };
+      }
+
+      function formatCurrencyBreakdown(items) {
+        if (!items || items.length === 0) return '—';
+        const totals = { div: 0, c: 0, ex: 0 };
+        items.forEach((it) => {
+          const curr = ['div', 'c', 'ex'].includes(it.baseCurrency) ? it.baseCurrency : 'div';
+          totals[curr] += Number(it.basePrice) || 0;
+        });
+        const parts = [];
+        if (totals.div > 0) parts.push(`<div class="inline-flex items-center justify-end gap-1.5 w-full max-w-[92px] mx-auto whitespace-nowrap tabular-nums"><span class="text-right">${fmtNum(totals.div, { allowDecimals: true })}</span>${currencyIconHtml('div', 'w-7 h-7')}</div>`);
+        if (totals.c > 0) parts.push(`<div class="inline-flex items-center justify-end gap-1.5 w-full max-w-[92px] mx-auto whitespace-nowrap tabular-nums"><span class="text-right">${fmtNum(totals.c, { allowDecimals: false })}</span>${currencyIconHtml('c', 'w-7 h-7')}</div>`);
+        if (totals.ex > 0) parts.push(`<div class="inline-flex items-center justify-end gap-1.5 w-full max-w-[92px] mx-auto whitespace-nowrap tabular-nums"><span class="text-right">${fmtNum(totals.ex, { allowDecimals: false })}</span>${currencyIconHtml('ex', 'w-7 h-7')}</div>`);
+        return parts.length > 0 ? `<div class="flex flex-col items-center gap-0.5">${parts.join('')}</div>` : '—';
+      }
+
+      // DOM elements
+      const rateChaosInput = document.getElementById('rate-chaos');
+      const rateExaltedInput = document.getElementById('rate-exalted');
+      const budgetDivInput = document.getElementById('budget-div');
+      const budgetCurrencyBtn = document.getElementById('budget-currency-btn');
+      const budgetCurrencyIcon = document.getElementById('budget-currency-icon');
+      const activeListTitleEl = document.getElementById('active-list-title');
+      const listTabsEl = document.getElementById('list-tabs');
+      const newListBtn = document.getElementById('new-list-btn');
+      const globalUndoBtn = document.getElementById('global-undo-btn');
+      const globalRedoBtn = document.getElementById('global-redo-btn');
+      const copySummaryBtn = document.getElementById('copy-summary-btn');
+      const exportJsonBtn = document.getElementById('export-json-btn');
+      const importJsonBtn = document.getElementById('import-json-btn');
+      const importJsonFile = document.getElementById('import-json-file');
+      const resetDemoBtn = document.getElementById('reset-demo-btn');
+      const addItemForm = document.getElementById('add-item-form');
+      const itemNameInput = document.getElementById('item-name');
+      const itemNotesInput = document.getElementById('item-notes');
+      const uniqueMatchHintEl = document.getElementById('unique-match-hint');
+      const tierSuggestionsEl = document.getElementById('tier-suggestions');
+      const runeHoverTooltipEl = document.getElementById('rune-hover-tooltip');
+      const currencyPreviewEl = document.getElementById('currency-preview');
+      const formSlotPillsEl = document.getElementById('form-slot-pills');
+      const selectedSlotHintEl = document.getElementById('selected-slot-hint');
+      const resetSlotOrderBtn = document.getElementById('reset-slot-order-btn');
+      const customSlotInput = document.getElementById('custom-slot-input');
+      const addCustomSlotBtn = document.getElementById('add-custom-slot-btn');
+      const sortBySelect = document.getElementById('sort-by-select');
+      const unassignedBanner = document.getElementById('unassigned-banner');
+      const tableBody = document.getElementById('table-body');
+      const tableFoot = document.getElementById('table-foot');
+      const noticeBanner = document.getElementById('notice-banner');
+      const noticeText = document.getElementById('notice-text');
+      const noticeUndoBtn = document.getElementById('notice-undo-btn');
+      const noticeClose = document.getElementById('notice-close');
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const themeToast = document.getElementById('theme-toast');
+
+      const deleteListModal = document.getElementById('delete-list-modal');
+      const deleteListModalClose = document.getElementById('delete-list-modal-close');
+      const deleteListCancelBtn = document.getElementById('delete-list-cancel-btn');
+      const deleteListConfirmBtn = document.getElementById('delete-list-confirm-btn');
+      const deleteListNameLabel = document.getElementById('delete-list-name-label');
+      const deleteConfirmInput = document.getElementById('delete-confirm-input');
+
+      const newListModal = document.getElementById('new-list-modal');
+      const newListModalClose = document.getElementById('new-list-modal-close');
+      const newListCancelBtn = document.getElementById('new-list-cancel-btn');
+      const newListForm = document.getElementById('new-list-form');
+      const newListNameInput = document.getElementById('new-list-name-input');
+      const newListError = document.getElementById('new-list-error');
+
+      const replaceSlotModal = document.getElementById('replace-slot-modal');
+      const replaceSlotModalClose = document.getElementById('replace-slot-modal-close');
+      const replaceSlotCancelBtn = document.getElementById('replace-slot-cancel-btn');
+      const replaceSlotConfirmBtn = document.getElementById('replace-slot-confirm-btn');
+      const replaceSlotMessage = document.getElementById('replace-slot-message');
+
+      let selectedFormSlot = '';
+      let sortMode = 'equip';
+      let editingSlotItemId = null;
+      let editingGoldItemId = null;
+      let editingCell = null;
+      let pendingDeleteListId = null;
+      let pendingReplaceCallback = null;
+      let lastReplacementUndo = null;
+      let noticeTimer = null;
+      const undoStack = [];
+      const redoStack = [];
+      const MAX_UNDO_HISTORY = 50;
+
+      function positionRuneTooltip(targetEl, title, body) {
+        if (!runeHoverTooltipEl || !targetEl) return;
+        const safeTitle = String(title || '').trim();
+        const safeBody = String(body || '').trim();
+        if (!safeTitle && !safeBody) return;
+
+        runeHoverTooltipEl.replaceChildren();
+        const headerEl = document.createElement('div');
+        headerEl.className = 'poe-tip-header';
+        headerEl.textContent = safeTitle;
+        runeHoverTooltipEl.appendChild(headerEl);
+
+        const lines = safeBody ? safeBody.split('\n').filter(Boolean) : [];
+        if (lines.length > 0) {
+          const bodyEl = document.createElement('div');
+          bodyEl.className = 'poe-tip-body';
+          lines.forEach((line) => {
+            const lineEl = document.createElement('div');
+            lineEl.className = 'poe-tip-line';
+            const idx = line.indexOf(':');
+            if (idx !== -1) {
+              const labelSpan = document.createElement('span');
+              labelSpan.textContent = `(${line.slice(0, idx).trim()}) `;
+              const valStrong = document.createElement('strong');
+              valStrong.textContent = line.slice(idx + 1).trim();
+              lineEl.appendChild(labelSpan);
+              lineEl.appendChild(valStrong);
+            } else {
+              lineEl.textContent = line;
+            }
+            bodyEl.appendChild(lineEl);
+          });
+          runeHoverTooltipEl.appendChild(bodyEl);
+        }
+
+        runeHoverTooltipEl.classList.add('visible');
+        runeHoverTooltipEl.setAttribute('aria-hidden', 'false');
+
+        const rect = targetEl.getBoundingClientRect();
+        const tipRect = runeHoverTooltipEl.getBoundingClientRect();
+        const pad = 10;
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(pad, Math.min(window.innerWidth - tipRect.width - pad, left));
+        let top = rect.top - tipRect.height - 8;
+        if (top < pad) top = rect.bottom + 8;
+        runeHoverTooltipEl.style.left = `${Math.round(left)}px`;
+        runeHoverTooltipEl.style.top = `${Math.round(top)}px`;
+      }
+
+      function hideRuneHoverTooltip() {
+        if (!runeHoverTooltipEl) return;
+        runeHoverTooltipEl.classList.remove('visible');
+        runeHoverTooltipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      function updateUndoButton() {
+        if (globalUndoBtn) globalUndoBtn.disabled = undoStack.length === 0;
+        if (globalRedoBtn) globalRedoBtn.disabled = redoStack.length === 0;
+      }
+
+      function pushUndo(label = 'action') {
+        try {
+          undoStack.push({ label: String(label || 'action'), snapshot: cloneDefault(appData) });
+          if (undoStack.length > MAX_UNDO_HISTORY) undoStack.shift();
+          redoStack.length = 0;
+          updateUndoButton();
+        } catch (_) {}
+      }
+
+      if (globalUndoBtn) {
+        globalUndoBtn.addEventListener('click', () => {
+          const entry = undoStack.pop();
+          if (!entry) return;
+          redoStack.push({ label: entry.label, snapshot: cloneDefault(appData) });
+          appData = entry.snapshot;
+          state = getActiveList();
+          saveState();
+          renderAll();
+          showNotice(`Undid ${entry.label}.`);
+        });
+      }
+
+      if (globalRedoBtn) {
+        globalRedoBtn.addEventListener('click', () => {
+          const entry = redoStack.pop();
+          if (!entry) return;
+          undoStack.push({ label: entry.label, snapshot: cloneDefault(appData) });
+          appData = entry.snapshot;
+          state = getActiveList();
+          saveState();
+          renderAll();
+          showNotice(`Redid ${entry.label}.`);
+        });
+      }
+
+      function syncResetOrderButtonVisibility() {
+        if (resetSlotOrderBtn) resetSlotOrderBtn.classList.toggle('hidden', !hasCustomSlotOrder);
+      }
+
+      function applyTheme(theme) {
+        const next = theme === 'original' ? 'original' : 'emerald';
+        if (next === 'original') document.documentElement.setAttribute('data-theme', 'original');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (_) {}
+      }
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme') === 'original' ? 'original' : 'emerald';
+          const next = current === 'original' ? 'emerald' : 'original';
+          applyTheme(next);
+          if (themeToast) {
+            themeToast.textContent = next === 'original' ? 'Original Gold' : 'Emerald';
+            themeToast.classList.remove('opacity-0', '-translate-x-1');
+            setTimeout(() => themeToast.classList.add('opacity-0', '-translate-x-1'), 1500);
+          }
+        });
+      }
+
+      function showNotice(message, { sticky = false, durationMs = 3000, canUndo = false } = {}) {
+        if (!noticeBanner || !noticeText) return;
+        clearTimeout(noticeTimer);
+        noticeText.textContent = message;
+        if (noticeUndoBtn) noticeUndoBtn.classList.toggle('hidden', !canUndo);
+        noticeBanner.classList.remove('hidden');
+        if (!sticky) noticeTimer = setTimeout(() => noticeBanner.classList.add('hidden'), durationMs);
+      }
+
+      if (noticeClose) noticeClose.addEventListener('click', () => noticeBanner.classList.add('hidden'));
+
+      if (noticeUndoBtn) {
+        noticeUndoBtn.addEventListener('click', () => {
+          if (!lastReplacementUndo) return;
+          const targetList = appData.lists.find((l) => l.id === lastReplacementUndo.listId);
+          if (targetList) {
+            lastReplacementUndo.removedItems.forEach((it) => targetList.items.push(it));
+            state = getActiveList();
+            saveState();
+            renderAll();
+          }
+          lastReplacementUndo = null;
+          noticeUndoBtn.classList.add('hidden');
+          showNotice('Restored replaced item(s).');
+        });
+      }
+
+      function clearAddItemValidationStyles() {
+        [itemNameInput, document.getElementById('item-gold')].forEach((el) => el && el.classList.remove('border-red-500'));
+        document.querySelectorAll('[data-currency-box]').forEach((el) => el.classList.remove('border-red-500'));
+      }
+
+      function markFieldInvalid(el) {
+        if (el) el.classList.add('border-red-500');
+      }
+
+      function updateCurrencyInputPolish() {
+        const divEl = document.getElementById('item-price-div');
+        const cEl = document.getElementById('item-price-c');
+        const exEl = document.getElementById('item-price-ex');
+        const vals = {
+          div: parseFloat(divEl?.value) || 0,
+          c: parseFloat(cEl?.value) || 0,
+          ex: parseFloat(exEl?.value) || 0,
+        };
+        let activeCurr = null;
+        if (vals.div > 0) activeCurr = 'div';
+        else if (vals.c > 0) activeCurr = 'c';
+        else if (vals.ex > 0) activeCurr = 'ex';
+
+        document.querySelectorAll('[data-currency-box]').forEach((box) => {
+          box.classList.toggle('opacity-45', Boolean(activeCurr && box.getAttribute('data-currency-box') !== activeCurr));
+        });
+
+        if (!currencyPreviewEl) return;
+        if (!activeCurr) {
+          currencyPreviewEl.textContent = '';
+          return;
+        }
+        const conv = convertPrice(vals[activeCurr], activeCurr);
+        currencyPreviewEl.textContent = `≈ ${fmtNum(conv.div, { allowDecimals: true })} div · ${fmtNum(conv.c, { allowDecimals: false })} c · ${fmtNum(conv.ex, { allowDecimals: false })} ex`;
+      }
+
+      function openReplaceSlotModal(message, onConfirm) {
+        pendingReplaceCallback = onConfirm;
+        if (replaceSlotMessage) replaceSlotMessage.textContent = String(message || '');
+        if (replaceSlotModal) replaceSlotModal.classList.remove('hidden');
+      }
+
+      function closeReplaceSlotModal() {
+        pendingReplaceCallback = null;
+        if (replaceSlotModal) replaceSlotModal.classList.add('hidden');
+      }
+
+      if (replaceSlotModalClose) replaceSlotModalClose.addEventListener('click', closeReplaceSlotModal);
+      if (replaceSlotCancelBtn) replaceSlotCancelBtn.addEventListener('click', closeReplaceSlotModal);
+      if (replaceSlotModal) {
+        replaceSlotModal.addEventListener('click', (e) => {
+          if (e.target === replaceSlotModal) closeReplaceSlotModal();
+        });
+      }
+      if (replaceSlotConfirmBtn) {
+        replaceSlotConfirmBtn.addEventListener('click', () => {
+          const cb = pendingReplaceCallback;
+          closeReplaceSlotModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      function assignSlotWithReplacement(itemId, slotKey) {
+        const item = state.items.find((it) => it.id === itemId);
+        if (!item) return;
+        const commitAssign = () => {
+          pushUndo(`assign "${item.name}" to ${slotKey}`);
+          let removedItems = [];
+          if (slotKey && SINGLE_EQUIP_SLOTS.has(slotKey)) {
+            removedItems = state.items.filter((it) => it.id !== itemId && it.slot === slotKey).map((it) => cloneDefault(it));
+            state.items = state.items.filter((it) => it.id === itemId || it.slot !== slotKey);
+          }
+          item.slot = slotKey;
+          editingSlotItemId = null;
+          saveState();
+          renderAll();
+          if (removedItems.length > 0) {
+            lastReplacementUndo = { listId: state.id, removedItems, previousSlots: {}, addedItemId: item.id };
+            showNotice(`Assigned "${item.name}" to ${slotKey} and replaced ${removedItems.map((r) => r.name).join(', ')}.`, { durationMs: 4000, canUndo: true });
+          }
+        };
+
+        if (slotKey && SINGLE_EQUIP_SLOTS.has(slotKey)) {
+          const existing = state.items.filter((it) => it.id !== itemId && it.slot === slotKey);
+          if (existing.length > 0) {
+            const names = existing.map((it) => `${it.name} (${it.basePrice} ${it.baseCurrency})`).join(', ');
+            openReplaceSlotModal(`Assigning "${item.name}" to ${slotKey} will replace: ${names}. Continue?`, commitAssign);
+            return;
+          }
+        }
+        commitAssign();
+      }
+
+      function getSortedItems() {
+        const items = Array.isArray(state.items) ? state.items : [];
+        if (sortMode === 'price-desc') {
+          return [...items].sort((a, b) => (convertPrice(b.basePrice, b.baseCurrency).div - convertPrice(a.basePrice, a.baseCurrency).div) || a.name.localeCompare(b.name));
+        }
+        if (sortMode === 'status') {
+          return [...items].sort((a, b) => {
+            if (Boolean(a.bought) !== Boolean(b.bought)) return a.bought ? 1 : -1;
+            return (SLOT_ORDER.get(a.slot) ?? 99) - (SLOT_ORDER.get(b.slot) ?? 99) || a.name.localeCompare(b.name);
+          });
+        }
+        if (sortMode === 'socket') {
+          const SOCKET_PRIORITY = new Map([
+            ['Weapon 1', 0], ['Augment', 1], ['Skill Gem', 2], ['Weapon 2', 3], ['Shield', 4],
+            ['Helmet', 5], ['Body Armour', 6], ['Gloves', 7], ['Boots', 8], ['Belt', 9],
+            ['Amulet', 10], ['Ring', 11], ['Jewel', 12], ['Flask', 13], ['Charm', 14], ['—', 15],
+          ]);
+          return [...items].sort((a, b) => {
+            if (!a.slot && b.slot) return -1;
+            if (a.slot && !b.slot) return 1;
+            return (SOCKET_PRIORITY.get(a.slot) ?? 99) - (SOCKET_PRIORITY.get(b.slot) ?? 99) || a.name.localeCompare(b.name);
+          });
+        }
+        return [...items].sort((a, b) => {
+          if (!a.slot && b.slot) return -1;
+          if (a.slot && !b.slot) return 1;
+          return (SLOT_ORDER.get(a.slot) ?? 99) - (SLOT_ORDER.get(b.slot) ?? 99) || a.name.localeCompare(b.name);
+        });
+      }
+
+      function renderListTabs() {
+        activeListTitleEl.textContent = state.name;
+        const canDelete = appData.lists.length > 1;
+        listTabsEl.innerHTML = appData.lists.map((list) => {
+          const isActive = list.id === state.id;
+          return `
+            <div role="button" tabindex="0" data-list-id="${escapeHtml(list.id)}"
+              class="group px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+                isActive ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 shadow-sm' : 'border-[var(--border-main)] emerald-panel text-[var(--text-muted)] hover:border-emerald-500/60 hover:text-emerald-100'
+              }">
+              <span>${escapeHtml(list.name)}</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] ${isActive ? 'bg-emerald-500/25 text-emerald-100' : 'bg-[var(--bg-main)] text-[var(--text-muted)]'}">${list.items.length}</span>
+              <span class="inline-flex items-center gap-0.5 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[72px] group-hover:opacity-100 group-focus-within:max-w-[72px] group-focus-within:opacity-100 transition-all duration-150">
+                <button type="button" data-duplicate-list-id="${escapeHtml(list.id)}" class="p-0.5 rounded hover:bg-white/10 hover:text-emerald-200 cursor-pointer" title="Duplicate list">⧉</button>
+                <button type="button" data-rename-list-id="${escapeHtml(list.id)}" class="p-0.5 rounded hover:bg-white/10 hover:text-emerald-200 cursor-pointer" title="Rename list">✎</button>
+                ${canDelete ? `<button type="button" data-delete-list-id="${escapeHtml(list.id)}" class="p-0.5 rounded hover:bg-red-500/20 hover:text-red-400 cursor-pointer" title="Delete list">🗑</button>` : ''}
+              </span>
+            </div>`;
+        }).join('');
+      }
+
+      function renderFormSlotPills() {
+        const rawName = itemNameInput ? itemNameInput.value.trim() : '';
+        const meta = rawName ? resolveItemMetadata(rawName) : null;
+        const guessedSlot = !selectedFormSlot && meta && meta.slot ? meta.slot : '';
+
+        formSlotPillsEl.innerHTML = SLOTS.map((slot) => {
+          const isActive = selectedFormSlot === slot.key;
+          const isGuessed = !isActive && guessedSlot === slot.key;
+          const stateClass = isActive ? 'active' : (isGuessed ? 'guessed' : '');
+          return `
+            <div draggable="true" data-drag-slot="${escapeHtml(slot.key)}" class="relative group flex items-center">
+              <button type="button" data-form-slot="${escapeHtml(slot.key)}" class="slot-pill w-full text-[11px] leading-tight px-2 py-1 ${slot.custom ? 'pr-5' : ''} rounded-md border border-[var(--border-main)] emerald-panel truncate cursor-grab active:cursor-grabbing ${stateClass}" title="Click to select • Drag to reorder">${escapeHtml(slot.label)}</button>
+              ${slot.custom ? `<button type="button" data-delete-slot="${escapeHtml(slot.key)}" class="absolute right-1 top-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center rounded text-[10px] text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/20 cursor-pointer" title="Delete custom slot">×</button>` : ''}
+            </div>`;
+        }).join('');
+        selectedSlotHintEl.textContent = selectedFormSlot
+          ? `Selected: ${selectedFormSlot}`
+          : (guessedSlot ? `Guessed: ${guessedSlot}` : 'Leave unselected to pick later');
+      }
+
+      function renderUnassignedBanner() {
+        const unassigned = state.items.filter((it) => !it.slot);
+        if (unassigned.length === 0) {
+          unassignedBanner.classList.add('hidden');
+          unassignedBanner.innerHTML = '';
+          return;
+        }
+        unassignedBanner.classList.remove('hidden');
+        unassignedBanner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+            <h3 class="text-sm font-semibold emerald-bright">${unassigned.length} item${unassigned.length > 1 ? 's' : ''} need${unassigned.length === 1 ? 's' : ''} a slot</h3>
+          </div>
+          <div class="space-y-2.5">
+            ${unassigned.map((item) => `
+              <div class="bg-[var(--bg-main)]/85 border border-[var(--border-main)] rounded-xl p-3 flex flex-col gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold">${escapeHtml(item.name)}</span>
+                    <span class="text-sm font-semibold px-2.5 py-1 rounded-lg emerald-panel border emerald-bright inline-flex items-center gap-1.5 tabular-nums">${fmtNum(item.basePrice, { allowDecimals: item.baseCurrency === 'div' })} ${currencyIconHtml(item.baseCurrency, 'w-7 h-7')}</span>
+                  </div>
+                  <span class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Click a slot to assign:</span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1">
+                  ${SLOTS.map((s) => `<button type="button" data-assign-item="${escapeHtml(item.id)}" data-assign-slot="${escapeHtml(s.key)}" class="slot-pill text-[11px] leading-tight px-2 py-1 rounded-md border border-[var(--border-main)] emerald-panel truncate cursor-pointer">${escapeHtml(s.label)}</button>`).join('')}
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      function renderTable() {
+        const sorted = getSortedItems();
+        if (sorted.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-[var(--text-muted)]">No items in your shopping list yet. Add one above!</td></tr>`;
+        } else {
+          tableBody.innerHTML = sorted.map((item) => {
+            const conv = convertPrice(item.basePrice, item.baseCurrency);
+            const isBought = Boolean(item.bought);
+            const isPreOwned = isBought && Number(item.basePrice) === 0;
+            const isEditingSlot = editingSlotItemId === item.id;
+            const isEditingGold = editingGoldItemId === item.id;
+            const isEditingName = editingCell?.itemId === item.id && editingCell?.field === 'name';
+            const isEditingNotes = editingCell?.itemId === item.id && editingCell?.field === 'notes';
+            const isEditingPrice = editingCell?.itemId === item.id && editingCell?.field === 'price';
+
+            const slotHtml = (!item.slot || isEditingSlot)
+              ? `<div class="flex items-center justify-center gap-1.5 max-w-[220px] mx-auto">
+                   <select data-slot-select="${escapeHtml(item.id)}" class="w-full rounded-lg emerald-input border border-emerald-400 px-2 py-1 text-xs cursor-pointer">
+                     <option value="" ${!item.slot ? 'selected disabled' : ''}>Pick slot...</option>
+                     ${SLOTS.map((s) => `<option value="${escapeHtml(s.key)}" ${item.slot === s.key ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+                   </select>
+                   ${item.slot ? `<button type="button" data-cancel-slot-edit="1" class="text-xs px-2 py-1 rounded-lg border border-[var(--border-main)] text-[var(--text-muted)] hover:text-white cursor-pointer">✕</button>` : ''}
+                 </div>`
+              : `<button type="button" data-edit-slot="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border border-[var(--border-main)] emerald-input hover:border-emerald-400 hover:text-emerald-200 cursor-pointer">${escapeHtml(item.slot)}</button>`;
+
+            const goldHtml = isEditingGold
+              ? `<div class="inline-flex items-center gap-1 justify-end"><input type="number" min="0" step="0.1" data-gold-input="${escapeHtml(item.id)}" value="${Number(item.goldCost) || 0}" class="w-16 rounded-lg emerald-input border border-emerald-400 px-2 py-0.5 text-right text-xs emerald-bright" /><span class="text-xs text-[var(--text-muted)]">k</span></div>`
+              : `<button type="button" data-edit-gold="${escapeHtml(item.id)}" class="text-xs px-2 py-1 rounded-lg hover:bg-white/5 hover:text-emerald-300 cursor-pointer tabular-nums">${fmtGold(item.goldCost)}</button>`;
+
+            const nameHtml = isEditingName
+              ? `<input type="text" data-cell-input="name" data-item-id="${escapeHtml(item.id)}" value="${escapeHtml(item.name)}" class="w-full rounded-lg emerald-input border border-emerald-400 px-2 py-1 text-sm" />`
+              : `<button type="button" data-edit-cell="name" data-item-id="${escapeHtml(item.id)}" data-item-tooltip-name="${escapeHtml(item.name)}" class="w-full text-left px-1.5 py-1 rounded-lg hover:bg-white/5 hover:text-emerald-300 cursor-pointer break-words ${isBought ? 'line-through text-[var(--text-muted)]' : 'font-medium'}">${escapeHtml(item.name)}</button>`;
+
+            const notesHtml = isEditingNotes
+              ? `<input type="text" data-cell-input="notes" data-item-id="${escapeHtml(item.id)}" value="${escapeHtml(item.notes === '—' ? '' : item.notes)}" class="w-full rounded-lg emerald-input border border-emerald-400 px-2 py-1 text-sm text-center" />`
+              : `<button type="button" data-edit-cell="notes" data-item-id="${escapeHtml(item.id)}" class="w-full text-center px-1.5 py-1 rounded-lg hover:bg-white/5 hover:text-emerald-300 cursor-pointer break-words text-[var(--text-muted)] text-sm">${escapeHtml(item.notes || '—')}</button>`;
+
+            const priceHtml = isEditingPrice
+              ? `<div class="inline-flex items-center justify-center gap-1">
+                   <input type="number" min="0" step="0.01" data-cell-input="price" data-item-id="${escapeHtml(item.id)}" value="${Number(item.basePrice) || 0}" class="w-16 rounded-lg emerald-input border border-emerald-400 px-1.5 py-0.5 text-center text-xs emerald-bright tabular-nums" />
+                   <select data-cell-currency="${escapeHtml(item.id)}" class="rounded-lg emerald-input border px-1 py-0.5 text-xs cursor-pointer">
+                     <option value="div" ${item.baseCurrency === 'div' ? 'selected' : ''}>div</option>
+                     <option value="c" ${item.baseCurrency === 'c' ? 'selected' : ''}>c</option>
+                     <option value="ex" ${item.baseCurrency === 'ex' ? 'selected' : ''}>ex</option>
+                   </select>
+                 </div>`
+              : `<button type="button" data-edit-cell="price" data-item-id="${escapeHtml(item.id)}" class="w-full px-1.5 py-1 rounded-lg hover:bg-white/5 cursor-pointer font-medium emerald-bright tabular-nums">
+                   ${Number(item.basePrice) > 0
+                     ? `<span class="inline-flex items-center justify-end gap-1.5 w-full max-w-[92px] mx-auto whitespace-nowrap">
+                          <span class="text-right">${fmtNum(item.basePrice, { allowDecimals: item.baseCurrency === 'div' })}</span>
+                          ${currencyIconHtml(item.baseCurrency, 'w-7 h-7')}
+                        </span>`
+                     : '—'}
+                 </button>`;
+
+            return `
+              <tr class="group hover:bg-emerald-500/[0.04] transition-colors ${isBought ? 'opacity-55' : ''}">
+                <td class="py-2 px-2">${nameHtml}</td>
+                <td class="py-2 px-2 text-center">${notesHtml}</td>
+                <td class="py-3 px-2.5 text-center">${slotHtml}</td>
+                <td class="py-2 px-2 text-center">${priceHtml}</td>
+                <td class="py-3 px-2.5 text-center tabular-nums whitespace-nowrap ${item.baseCurrency === 'div' ? 'text-emerald-50 font-semibold' : 'text-[var(--text-muted)]'}">${fmtNum(conv.div, { allowDecimals: true })}</td>
+                <td class="py-3 px-2.5 text-center tabular-nums whitespace-nowrap ${item.baseCurrency === 'c' ? 'text-emerald-50 font-semibold' : 'text-[var(--text-muted)]'}">${fmtNum(conv.c, { allowDecimals: false })}</td>
+                <td class="py-3 px-2.5 text-center tabular-nums whitespace-nowrap ${item.baseCurrency === 'ex' ? 'text-emerald-50 font-semibold' : 'text-[var(--text-muted)]'}">${fmtNum(conv.ex, { allowDecimals: false })}</td>
+                <td class="py-3 px-2.5 text-center text-[var(--text-muted)]">${goldHtml}</td>
+                <td class="py-3 px-2.5 text-center align-middle">
+                  <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
+                    <button type="button" data-toggle-bought="${escapeHtml(item.id)}" class="w-[104px] text-center text-xs sm:text-sm px-2.5 py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${isBought ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200' : 'border-[var(--border-main)] emerald-input text-[var(--text-muted)] hover:border-emerald-400 hover:text-emerald-200'}">${isBought ? (isPreOwned ? 'Owned' : '✅ Bought') : 'Planned'}</button>
+                    <button type="button" data-delete-item="${escapeHtml(item.id)}" class="text-xs px-2 py-1 rounded-lg border border-transparent text-[var(--text-muted)]/70 opacity-70 sm:opacity-40 group-hover:opacity-100 hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/10 transition-all cursor-pointer">✕</button>
+                  </div>
+                </td>
+              </tr>`;
+          }).join('');
+        }
+
+        const sumItems = (list) => list.reduce((acc, it) => {
+          const conv = convertPrice(it.basePrice, it.baseCurrency);
+          acc.div += conv.div; acc.c += conv.c; acc.ex += conv.ex; acc.gold += Number(it.goldCost) || 0;
+          return acc;
+        }, { div: 0, c: 0, ex: 0, gold: 0 });
+
+        const unboughtItems = state.items.filter((it) => !it.bought);
+        const allBought = state.items.length > 0 && unboughtItems.length === 0;
+        const total = sumItems(state.items);
+        const remaining = sumItems(unboughtItems);
+        const boughtTotal = sumItems(state.items.filter((it) => it.bought));
+        const budgetCurrency = state.budgetCurrency || 'div';
+        const hasBudget = Number.isFinite(Number(state.budgetDiv)) && Number(state.budgetDiv) > 0;
+        const budgetRaw = hasBudget ? Number(state.budgetDiv) : 0;
+        const budgetConv = convertPrice(budgetRaw, budgetCurrency);
+        const budgetDiv = budgetConv.div;
+        const leftDiv = budgetDiv - total.div;
+        const leftConv = convertPrice(leftDiv, 'div');
+        const boughtPct = budgetDiv > 0 ? Math.min(100, Math.max(0, (boughtTotal.div / budgetDiv) * 100)) : 0;
+        const committedPct = budgetDiv > 0 ? Math.min(100, Math.max(0, (total.div / budgetDiv) * 100)) : 0;
+        const barFillPct = allBought ? 100 : boughtPct;
+        const overBudget = budgetDiv > 0 && total.div > budgetDiv;
+
+        const hasChaosRate = Number.isFinite(Number(state.rates?.chaosPerDiv)) && Number(state.rates.chaosPerDiv) > 0;
+        const hasExaltedRate = Number.isFinite(Number(state.rates?.exaltedPerDiv)) && Number(state.rates.exaltedPerDiv) > 0;
+        const cPerD = hasChaosRate ? Number(state.rates.chaosPerDiv) : 25;
+        const exPerD = hasExaltedRate ? Number(state.rates.exaltedPerDiv) : 302;
+        const ratesDisplayHtml = (hasChaosRate && hasExaltedRate)
+          ? `1 ${currencyIconHtml('div', 'w-5 h-5')} = ${fmtNum(cPerD, { allowDecimals: true })} ${currencyIconHtml('c', 'w-5 h-5')} = ${fmtNum(exPerD, { allowDecimals: true })} ${currencyIconHtml('ex', 'w-5 h-5')}`
+          : '—';
+        const crossRatesDisplayHtml = (hasChaosRate && hasExaltedRate)
+          ? `1 ${currencyIconHtml('c', 'w-5 h-5')} = ${fmtNum(exPerD / cPerD, { allowDecimals: true })} ${currencyIconHtml('ex', 'w-5 h-5')} · 1 ${currencyIconHtml('ex', 'w-5 h-5')} ≈ ${fmtNum(cPerD / exPerD, { allowDecimals: true })} ${currencyIconHtml('c', 'w-5 h-5')}`
+          : 'Set exchange rates above';
+
+        tableFoot.innerHTML = `
+          <tr class="emerald-tfoot-total font-semibold border-b border-white/[0.05]">
+            <td class="py-3 px-2.5 emerald-label" colspan="3">Total Cost (all items)</td>
+            <td class="py-2 px-2 text-center text-sm emerald-bright">${formatCurrencyBreakdown(state.items)}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(total.div, { allowDecimals: true })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(total.c, { allowDecimals: false })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(total.ex, { allowDecimals: false })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtGold(total.gold)}</td>
+            <td class="py-3 px-2.5 text-center text-sm text-[var(--text-muted)]">${state.items.length} item${state.items.length === 1 ? '' : 's'}</td>
+          </tr>
+          <tr class="emerald-tfoot-rem font-semibold border-b border-white/[0.05]">
+            <td class="py-3 px-2.5" colspan="3">Cost Remaining (unbought)</td>
+            <td class="py-2 px-2 text-center text-sm">${formatCurrencyBreakdown(unboughtItems)}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(remaining.div, { allowDecimals: true })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(remaining.c, { allowDecimals: false })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtNum(remaining.ex, { allowDecimals: false })}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${fmtGold(remaining.gold)}</td>
+            <td class="py-3 px-2.5 text-center text-sm text-[var(--text-muted)]">${unboughtItems.length} left</td>
+          </tr>
+          <tr class="emerald-tfoot-budget border-b border-white/[0.05]">
+            <td class="py-2.5 px-2.5 font-medium" colspan="4">
+              <span class="inline-flex items-center gap-1.5">
+                <span>Budget</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.06] text-xs text-[var(--text-main)] tabular-nums">
+                  ${hasBudget ? `${fmtNum(budgetRaw, { allowDecimals: budgetCurrency === 'div' })} ${currencyIconHtml(budgetCurrency, 'w-5 h-5')}` : '—'}
+                </span>
+              </span>
+            </td>
+            <td class="py-2.5 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(budgetConv.div, { allowDecimals: true }) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(budgetConv.c, { allowDecimals: false }) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(budgetConv.ex, { allowDecimals: false }) : '—'}</td>
+            <td class="py-2.5 px-2.5 text-center">—</td>
+            <td class="py-2.5 px-2.5 text-center text-sm">Goal</td>
+          </tr>
+          <tr class="emerald-tfoot-left font-bold ${leftDiv < 0 ? 'text-red-400' : 'text-emerald-400'} border-b border-white/[0.05]">
+            <td class="py-3 px-2.5" colspan="4">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span>Budget Left (after all items)</span>
+                  <span class="text-[11px] font-normal text-[var(--text-muted)] tabular-nums">${budgetDiv > 0 ? (allBought ? `100% bought (${Math.round(committedPct)}% of budget)` : `${Math.round(committedPct)}% of budget planned · ${Math.round(boughtPct)}% bought`) : 'No budget set'}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden relative">
+                  <div class="h-full transition-all duration-200 ${overBudget ? 'bg-red-400/60' : 'bg-emerald-500/35'}" style="width: ${committedPct}%"></div>
+                  <div class="h-full transition-all duration-200 absolute top-0 left-0 ${overBudget ? 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.75)]' : 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]'}" style="width: ${barFillPct}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(leftConv.div, { allowDecimals: true }) : '—'}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(leftConv.c, { allowDecimals: false }) : '—'}</td>
+            <td class="py-3 px-2.5 text-center tabular-nums">${hasBudget ? fmtNum(leftConv.ex, { allowDecimals: false }) : '—'}</td>
+            <td class="py-3 px-2.5 text-center">—</td>
+            <td class="py-3 px-2.5 text-center text-sm">${hasBudget ? (leftDiv < 0 ? 'Over' : 'Under') : '—'}</td>
+          </tr>
+          <tr class="emerald-tfoot-rates text-xs sm:text-sm italic">
+            <td class="py-2.5 px-2.5 font-semibold not-italic emerald-label">Rates</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap" colspan="3">${ratesDisplayHtml}</td>
+            <td class="py-2.5 px-2.5 text-right whitespace-nowrap" colspan="5">${crossRatesDisplayHtml}</td>
+          </tr>`;
+      }
+
+      function renderAll() {
+        try {
+          rateChaosInput.value = Number.isFinite(Number(state.rates.chaosPerDiv)) && Number(state.rates.chaosPerDiv) > 0 ? state.rates.chaosPerDiv : '';
+          rateExaltedInput.value = Number.isFinite(Number(state.rates.exaltedPerDiv)) && Number(state.rates.exaltedPerDiv) > 0 ? state.rates.exaltedPerDiv : '';
+          budgetDivInput.value = Number.isFinite(Number(state.budgetDiv)) && Number(state.budgetDiv) > 0 ? state.budgetDiv : '';
+          const bCurr = state.budgetCurrency || 'div';
+          const bMeta = CURRENCY_ICONS[bCurr] || CURRENCY_ICONS.div;
+          if (budgetCurrencyIcon) {
+            budgetCurrencyIcon.src = bMeta.src;
+            budgetCurrencyIcon.alt = bMeta.alt;
+          }
+          renderListTabs();
+          renderFormSlotPills();
+          renderUnassignedBanner();
+          renderTable();
+          syncResetOrderButtonVisibility();
+          updateUndoButton();
+        } catch (err) {
+          showNotice(`Render error: ${err && err.message ? err.message : 'Unknown error'}`, { sticky: true });
+        }
+      }
+
+      function closeNewListModal() {
+        if (newListModal) {
+          delete newListModal.dataset.renamingId;
+          newListModal.classList.add('hidden');
+        }
+        if (newListError) newListError.classList.add('hidden');
+      }
+
+      function openNewListModal() {
+        if (!newListModal) return;
+        delete newListModal.dataset.renamingId;
+        if (newListError) newListError.classList.add('hidden');
+        if (newListNameInput) newListNameInput.value = '';
+        newListModal.classList.remove('hidden');
+        newListNameInput?.focus();
+      }
+
+      if (newListBtn) newListBtn.addEventListener('click', openNewListModal);
+      if (newListModalClose) newListModalClose.addEventListener('click', closeNewListModal);
+      if (newListCancelBtn) newListCancelBtn.addEventListener('click', closeNewListModal);
+      if (newListModal) {
+        newListModal.addEventListener('click', (e) => {
+          if (e.target === newListModal) closeNewListModal();
+        });
+      }
+      if (newListForm) {
+        newListForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const raw = newListNameInput ? newListNameInput.value.trim() : '';
+          const renamingId = newListModal?.dataset?.renamingId || '';
+
+          if (renamingId) {
+            const target = appData.lists.find((l) => l.id === renamingId);
+            if (!target) {
+              closeNewListModal();
+              return;
+            }
+            if (!raw) {
+              if (newListError) newListError.classList.remove('hidden');
+              newListNameInput?.focus();
+              return;
+            }
+            const nextName = raw.slice(0, 80);
+            pushUndo(`rename list "${target.name}"`);
+            target.name = nextName;
+            saveState();
+            closeNewListModal();
+            renderAll();
+            showNotice(`Renamed list to "${nextName}".`);
+            return;
+          }
+
+          const name = raw ? raw.slice(0, 80) : 'Shopping List';
+          const newId = 'list-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          pushUndo(`create list "${name}"`);
+          appData.lists.push({
+            id: newId,
+            name,
+            rates: cloneDefault(state.rates),
+            budgetDiv: 0,
+            budgetCurrency: state.budgetCurrency || 'div',
+            items: [],
+          });
+          appData.activeListId = newId;
+          state = getActiveList();
+          saveState();
+          closeNewListModal();
+          renderAll();
+          showNotice(`Created "${name}".`);
+        });
+      }
+
+      function getRuneTierAlternatives(rawName) {
+        const resolved = resolveItemMetadata(rawName);
+        const candidates = [String(resolved.name || '').trim(), String(rawName || '').trim()].filter(Boolean);
+        for (const candidate of candidates) {
+          const lower = candidate.toLowerCase().replace(/\s+/g, ' ');
+          for (const family of TIERED_RUNE_FAMILIES) {
+            const famLower = family.toLowerCase();
+            if (lower === famLower || lower === `lesser ${famLower}` || lower === `greater ${famLower}` || lower === `perfect ${famLower}`) {
+              const tiers = PERFECT_RUNE_FAMILIES.has(family) ? ['Lesser', '', 'Greater', 'Perfect'] : ['Lesser', '', 'Greater'];
+              return tiers.map((prefix) => (prefix ? `${prefix} ${family}` : family));
+            }
+          }
+        }
+        return [];
+      }
+
+      function renderTierSuggestions(rawName) {
+        if (!tierSuggestionsEl || !itemNameInput) return;
+        try {
+          const alts = getRuneTierAlternatives(rawName);
+          const resolved = rawName ? resolveItemMetadata(rawName) : null;
+          const activeNameLower = String(resolved?.name || '').toLowerCase();
+          const matches = rawName ? findAugmentMatches(rawName) : [];
+          const altMatches = matches.length > 1 ? matches : matches.filter((m) => m.name.toLowerCase() !== activeNameLower);
+
+          if (alts.length > 0) {
+            tierSuggestionsEl.classList.remove('hidden');
+            tierSuggestionsEl.classList.add('flex');
+            const hasTooltipStats = alts.some((alt) => Boolean(RUNE_TIER_STATS[alt]));
+            tierSuggestionsEl.innerHTML = `
+              <span class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mr-0.5">Other tiers:</span>
+              ${alts.map((alt) => {
+                const isCurrent = alt.toLowerCase() === activeNameLower;
+                const fullBreakdown = hasTooltipStats ? getRuneTierStatLabel(alt) : '';
+                return `<button type="button" data-tier-suggestion="${escapeHtml(alt)}" data-tooltip-title="${escapeHtml(alt)}" data-tooltip-body="${escapeHtml(fullBreakdown)}" class="shrink-0 text-[11px] px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${isCurrent ? 'border-emerald-300 bg-emerald-500/25 text-emerald-100 font-semibold' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 hover:border-emerald-400'}">${escapeHtml(alt)}</button>`;
+              }).join('')}`;
+            return;
+          }
+
+          if (altMatches.length > 0) {
+            tierSuggestionsEl.classList.remove('hidden');
+            tierSuggestionsEl.classList.add('flex');
+            tierSuggestionsEl.innerHTML = `
+              <span class="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mr-0.5">Also matches:</span>
+              ${altMatches.map((m) => {
+                const tip = getAugmentTooltipData(m.name);
+                return `<button type="button" data-tier-suggestion="${escapeHtml(m.name)}" data-tooltip-title="${escapeHtml(tip ? tip.title : '')}" data-tooltip-body="${escapeHtml(tip ? tip.body : '')}" class="shrink-0 text-[11px] px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 hover:border-emerald-400 transition-colors cursor-pointer">${escapeHtml(m.name)}</button>`;
+              }).join('')}`;
+            return;
+          }
+
+          tierSuggestionsEl.classList.add('hidden');
+          tierSuggestionsEl.classList.remove('flex');
+          tierSuggestionsEl.innerHTML = '';
+        } catch (_) {
+          tierSuggestionsEl.classList.add('hidden');
+          tierSuggestionsEl.classList.remove('flex');
+          tierSuggestionsEl.innerHTML = '';
+        }
+      }
+
+      function updateUniqueMatchHint() {
+        const raw = itemNameInput ? itemNameInput.value.trim() : '';
+        if (!raw) {
+          if (uniqueMatchHintEl) {
+            uniqueMatchHintEl.textContent = '';
+            uniqueMatchHintEl.classList.add('hidden');
+          }
+          renderTierSuggestions('');
+          renderFormSlotPills();
+          return;
+        }
+        const meta = resolveItemMetadata(raw);
+        const matches = findAugmentMatches(raw);
+        if (uniqueMatchHintEl) {
+          const parts = [];
+          if (matches.length > 1) parts.push(`Matches: ${matches.map((m) => m.name).join(' / ')}`);
+          else if (meta.name && meta.name !== raw) parts.push(`Match: ${meta.name}`);
+          if (!selectedFormSlot && meta.slot) parts.push(`Slot: ${meta.slot}`);
+          if (parts.length > 0) {
+            uniqueMatchHintEl.textContent = parts.join(' • ');
+            uniqueMatchHintEl.classList.remove('hidden');
+          } else {
+            uniqueMatchHintEl.textContent = '';
+            uniqueMatchHintEl.classList.add('hidden');
+          }
+        }
+        renderTierSuggestions(raw);
+        renderFormSlotPills();
+      }
+
+      if (tierSuggestionsEl) {
+        tierSuggestionsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tier-suggestion]');
+          if (!btn || !itemNameInput) return;
+          hideRuneHoverTooltip();
+          itemNameInput.value = btn.dataset.tierSuggestion;
+          clearAddItemValidationStyles();
+          updateUniqueMatchHint();
+          itemNameInput.focus();
+        });
+        const showChipTooltip = (btn) => positionRuneTooltip(btn, btn.getAttribute('data-tooltip-title') || '', btn.getAttribute('data-tooltip-body') || '');
+        tierSuggestionsEl.addEventListener('pointerover', (e) => { const btn = e.target.closest('[data-tier-suggestion]'); if (btn) showChipTooltip(btn); });
+        tierSuggestionsEl.addEventListener('pointerout', (e) => { const btn = e.target.closest('[data-tier-suggestion]'); if (btn && !btn.contains(e.relatedTarget)) hideRuneHoverTooltip(); });
+        tierSuggestionsEl.addEventListener('focusin', (e) => { const btn = e.target.closest('[data-tier-suggestion]'); if (btn) showChipTooltip(btn); });
+        tierSuggestionsEl.addEventListener('focusout', hideRuneHoverTooltip);
+        tierSuggestionsEl.addEventListener('scroll', hideRuneHoverTooltip, { passive: true });
+      }
+
+      if (tableBody) {
+        tableBody.addEventListener('pointerover', (e) => {
+          const btn = e.target.closest('[data-item-tooltip-name]');
+          if (!btn) return;
+          const tip = getAugmentTooltipData(btn.getAttribute('data-item-tooltip-name'));
+          if (tip) positionRuneTooltip(btn, tip.title, tip.body);
+        });
+        tableBody.addEventListener('pointerout', (e) => {
+          const btn = e.target.closest('[data-item-tooltip-name]');
+          if (btn && !btn.contains(e.relatedTarget)) hideRuneHoverTooltip();
+        });
+        tableBody.addEventListener('focusin', (e) => {
+          const btn = e.target.closest('[data-item-tooltip-name]');
+          if (!btn) return;
+          const tip = getAugmentTooltipData(btn.getAttribute('data-item-tooltip-name'));
+          if (tip) positionRuneTooltip(btn, tip.title, tip.body);
+        });
+        tableBody.addEventListener('focusout', hideRuneHoverTooltip);
+        tableBody.addEventListener('scroll', hideRuneHoverTooltip, { passive: true });
+      }
+
+      ['item-name', 'item-price-div', 'item-price-c', 'item-price-ex', 'item-gold'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => { clearAddItemValidationStyles(); updateCurrencyInputPolish(); updateUniqueMatchHint(); });
+      });
+
+      if (itemNameInput) {
+        itemNameInput.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+          const raw = itemNameInput.value.trim();
+          if (!raw) return;
+          const meta = resolveItemMetadata(raw);
+          if (meta && meta.name && meta.name !== raw) {
+            itemNameInput.value = meta.name;
+            clearAddItemValidationStyles();
+            updateUniqueMatchHint();
+          }
+        });
+      }
+
+      addItemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearAddItemValidationStyles();
+        const rawName = itemNameInput.value.trim();
+        const meta = resolveItemMetadata(rawName);
+        const corrections = [];
+        if ((meta.source === 'unique' || meta.source === 'alias') && meta.name !== rawName) corrections.push(`name "${rawName}" → "${meta.name}"`);
+        const name = meta.name;
+        let resolvedSlot = selectedFormSlot || '';
+        if (!resolvedSlot && meta.slot && SLOTS.some((s) => s.key === meta.slot)) {
+          resolvedSlot = meta.slot;
+          corrections.push(`slot → ${resolvedSlot}`);
+        }
+        const notes = itemNotesInput.value.trim() || '—';
+        const divVal = parseFloat(document.getElementById('item-price-div').value);
+        const cVal = parseFloat(document.getElementById('item-price-c').value);
+        const exVal = parseFloat(document.getElementById('item-price-ex').value);
+        const goldRaw = document.getElementById('item-gold').value.trim();
+        const missing = [];
+        if (!name) { missing.push('Item Name'); markFieldInvalid(itemNameInput); }
+        let basePrice = 0, baseCurrency = 'div';
+        if (Number.isFinite(divVal) && divVal > 0) { basePrice = divVal; baseCurrency = 'div'; }
+        else if (Number.isFinite(cVal) && cVal > 0) { basePrice = cVal; baseCurrency = 'c'; }
+        else if (Number.isFinite(exVal) && exVal > 0) { basePrice = exVal; baseCurrency = 'ex'; }
+        else { missing.push('Currency'); document.querySelectorAll('[data-currency-box]').forEach(markFieldInvalid); }
+        const goldVal = goldRaw ? parseFloat(goldRaw) : 0;
+        if (goldRaw && (!Number.isFinite(goldVal) || goldVal < 0)) { missing.push('Gold Cost'); markFieldInvalid(document.getElementById('item-gold')); }
+        if (missing.length > 0) { showNotice(`Please fill in: ${missing.join(', ')}.`, { sticky: true }); return; }
+
+        const newItem = {
+          id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name, notes, slot: resolvedSlot, basePrice, baseCurrency,
+          goldCost: Number.isFinite(goldVal) && goldVal > 0 ? goldVal : 0,
+          bought: false,
+        };
+
+        const commitAdd = () => {
+          pushUndo(`add "${newItem.name}"`);
+          let replacedNames = [], removedItems = [];
+          if (newItem.slot && SINGLE_EQUIP_SLOTS.has(newItem.slot)) {
+            const toRemove = state.items.filter((it) => it.slot === newItem.slot);
+            if (toRemove.length > 0) {
+              removedItems = toRemove.map((it) => cloneDefault(it));
+              replacedNames = toRemove.map((it) => it.name);
+              state.items = state.items.filter((it) => it.slot !== newItem.slot);
+            }
+          }
+          state.items.push(newItem);
+          saveState();
+          addItemForm.reset();
+          updateCurrencyInputPolish();
+          updateUniqueMatchHint();
+          selectedFormSlot = '';
+          renderAll();
+          const autoNote = corrections.length > 0 ? ` (auto-corrected ${corrections.join(', ')})` : '';
+          if (replacedNames.length > 0) {
+            lastReplacementUndo = { listId: state.id, removedItems, previousSlots: {}, addedItemId: newItem.id };
+            showNotice(`Added "${newItem.name}" to ${newItem.slot} and replaced previous ${newItem.slot}: ${replacedNames.join(', ')}.${autoNote}`, { durationMs: 4000, canUndo: true });
+          } else {
+            showNotice(`Added "${newItem.name}"${newItem.slot ? ` to ${newItem.slot}` : ''}.${autoNote}`);
+          }
+        };
+
+        if (newItem.slot && SINGLE_EQUIP_SLOTS.has(newItem.slot)) {
+          const existing = state.items.filter((it) => it.slot === newItem.slot);
+          if (existing.length > 0) {
+            const names = existing.map((it) => `${it.name} (${it.basePrice} ${it.baseCurrency})`).join(', ');
+            openReplaceSlotModal(`Adding "${newItem.name}" to ${newItem.slot} will replace: ${names}. Continue?`, commitAdd);
+            return;
+          }
+        }
+        commitAdd();
+      });
+
+      function closeDeleteListModal() {
+        pendingDeleteListId = null;
+        if (deleteListModal) deleteListModal.classList.add('hidden');
+        if (deleteConfirmInput) deleteConfirmInput.value = '';
+        if (deleteListConfirmBtn) deleteListConfirmBtn.disabled = true;
+      }
+
+      function openDeleteListModal(listId) {
+        const target = appData.lists.find((l) => l.id === listId);
+        if (!target || appData.lists.length <= 1) return;
+        pendingDeleteListId = listId;
+        if (deleteListNameLabel) deleteListNameLabel.textContent = target.name;
+        if (deleteConfirmInput) deleteConfirmInput.value = '';
+        if (deleteListConfirmBtn) deleteListConfirmBtn.disabled = true;
+        if (deleteListModal) {
+          deleteListModal.classList.remove('hidden');
+          deleteConfirmInput?.focus();
+        }
+      }
+
+      if (deleteListModalClose) deleteListModalClose.addEventListener('click', closeDeleteListModal);
+      if (deleteListCancelBtn) deleteListCancelBtn.addEventListener('click', closeDeleteListModal);
+      if (deleteListModal) {
+        deleteListModal.addEventListener('click', (e) => {
+          if (e.target === deleteListModal) closeDeleteListModal();
+        });
+      }
+      if (deleteConfirmInput) {
+        deleteConfirmInput.addEventListener('input', () => {
+          if (deleteListConfirmBtn) deleteListConfirmBtn.disabled = deleteConfirmInput.value.trim().toLowerCase() !== 'delete';
+        });
+      }
+      if (deleteListConfirmBtn) {
+        deleteListConfirmBtn.addEventListener('click', () => {
+          if (!pendingDeleteListId || appData.lists.length <= 1) return;
+          const idx = appData.lists.findIndex((l) => l.id === pendingDeleteListId);
+          if (idx === -1) return;
+          const removed = appData.lists[idx];
+          pushUndo(`delete list "${removed.name}"`);
+          appData.lists.splice(idx, 1);
+          if (appData.activeListId === removed.id) appData.activeListId = appData.lists[0].id;
+          state = getActiveList();
+          saveState();
+          closeDeleteListModal();
+          renderAll();
+          showNotice(`Deleted "${removed.name}".`);
+        });
+      }
+
+      if (listTabsEl) {
+        listTabsEl.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-list-id]');
+          if (delBtn) { e.stopPropagation(); openDeleteListModal(delBtn.dataset.deleteListId); return; }
+          const dupBtn = e.target.closest('[data-duplicate-list-id]');
+          if (dupBtn) {
+            e.stopPropagation();
+            const source = appData.lists.find((l) => l.id === dupBtn.dataset.duplicateListId);
+            if (!source) return;
+            const copy = cloneDefault(source);
+            copy.id = 'list-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            copy.name = `${source.name} (Copy)`;
+            pushUndo(`duplicate "${source.name}"`);
+            appData.lists.push(copy);
+            appData.activeListId = copy.id;
+            state = getActiveList();
+            saveState();
+            renderAll();
+            showNotice(`Duplicated "${source.name}".`);
+            return;
+          }
+          const renBtn = e.target.closest('[data-rename-list-id]');
+          if (renBtn) {
+            e.stopPropagation();
+            const target = appData.lists.find((l) => l.id === renBtn.dataset.renameListId);
+            if (!target) return;
+            if (newListModal && newListNameInput) {
+              newListNameInput.value = target.name;
+              newListModal.dataset.renamingId = target.id;
+              newListModal.classList.remove('hidden');
+              newListNameInput.focus();
+            }
+            return;
+          }
+          const tab = e.target.closest('[data-list-id]');
+          if (!tab) return;
+          const nextId = tab.dataset.listId;
+          if (nextId && nextId !== state.id && appData.lists.some((l) => l.id === nextId)) {
+            appData.activeListId = nextId;
+            state = getActiveList();
+            saveState();
+            renderAll();
+          }
+        });
+      }
+
+      if (budgetCurrencyBtn) {
+        budgetCurrencyBtn.addEventListener('click', () => {
+          const order = ['div', 'c', 'ex'];
+          const next = order[(order.indexOf(state.budgetCurrency || 'div') + 1) % order.length];
+          pushUndo('change budget currency');
+          state.budgetCurrency = next;
+          saveState();
+          renderAll();
+        });
+      }
+
+      const handleRateOrBudgetChange = () => {
+        const cVal = parseFloat(rateChaosInput?.value);
+        const exVal = parseFloat(rateExaltedInput?.value);
+        const bVal = parseFloat(budgetDivInput?.value);
+        state.rates.chaosPerDiv = Number.isFinite(cVal) && cVal > 0 ? cVal : null;
+        state.rates.exaltedPerDiv = Number.isFinite(exVal) && exVal > 0 ? exVal : null;
+        state.budgetDiv = Number.isFinite(bVal) && bVal > 0 ? bVal : null;
+        saveState();
+        renderTable();
+        updateCurrencyInputPolish();
+      };
+      [rateChaosInput, rateExaltedInput, budgetDivInput].forEach((inp) => inp && inp.addEventListener('change', handleRateOrBudgetChange));
+
+      document.addEventListener('click', (e) => {
+        const assignBtn = e.target.closest('[data-assign-item]');
+        if (assignBtn) { assignSlotWithReplacement(assignBtn.dataset.assignItem, assignBtn.dataset.assignSlot); return; }
+        const editSlotBtn = e.target.closest('[data-edit-slot]');
+        if (editSlotBtn) { editingSlotItemId = editSlotBtn.dataset.editSlot; editingCell = null; editingGoldItemId = null; renderTable(); return; }
+        if (e.target.closest('[data-cancel-slot-edit]')) { editingSlotItemId = null; renderTable(); return; }
+        const editCellBtn = e.target.closest('[data-edit-cell]');
+        if (editCellBtn) { editingCell = { itemId: editCellBtn.dataset.itemId, field: editCellBtn.dataset.editCell }; editingSlotItemId = null; editingGoldItemId = null; renderTable(); return; }
+        const editGoldBtn = e.target.closest('[data-edit-gold]');
+        if (editGoldBtn) { editingGoldItemId = editGoldBtn.dataset.editGold; editingCell = null; editingSlotItemId = null; renderTable(); return; }
+        const toggleBtn = e.target.closest('[data-toggle-bought]');
+        if (toggleBtn) { const item = state.items.find((it) => it.id === toggleBtn.dataset.toggleBought); if (item) { pushUndo(`toggle "${item.name}" status`); item.bought = !item.bought; saveState(); renderTable(); } return; }
+        const deleteBtn = e.target.closest('[data-delete-item]');
+        if (deleteBtn) { const item = state.items.find((it) => it.id === deleteBtn.dataset.deleteItem); if (item) pushUndo(`delete "${item.name}"`); state.items = state.items.filter((it) => it.id !== deleteBtn.dataset.deleteItem); saveState(); renderAll(); }
+      });
+
+      tableBody.addEventListener('change', (e) => {
+        const currSel = e.target.closest('[data-cell-currency]');
+        if (currSel) {
+          const item = state.items.find((it) => it.id === currSel.dataset.cellCurrency);
+          const priceInp = tableBody.querySelector(`[data-cell-input="price"][data-item-id="${currSel.dataset.cellCurrency}"]`);
+          if (item) { pushUndo(`edit "${item.name}" currency`); item.baseCurrency = currSel.value; if (priceInp) item.basePrice = Math.max(0, parseFloat(priceInp.value) || 0); saveState(); renderTable(); }
+          return;
+        }
+        const sel = e.target.closest('[data-slot-select]');
+        if (sel && sel.value) assignSlotWithReplacement(sel.dataset.slotSelect, sel.value);
+      });
+
+      tableBody.addEventListener('keydown', (e) => {
+        const slotSel = e.target.closest('[data-slot-select]');
+        if (slotSel && e.key === 'Enter' && slotSel.value) { e.preventDefault(); assignSlotWithReplacement(slotSel.dataset.slotSelect, slotSel.value); return; }
+        const inp = e.target.closest('[data-gold-input]');
+        if (inp && e.key === 'Enter') {
+          e.preventDefault();
+          const item = state.items.find((it) => it.id === inp.dataset.goldInput);
+          if (item) { pushUndo(`edit "${item.name}" gold cost`); item.goldCost = Math.max(0, parseFloat(inp.value) || 0); saveState(); }
+          editingGoldItemId = null; renderTable();
+        }
+      });
+
+      tableBody.addEventListener('focusout', (e) => {
+        if (e.relatedTarget?.closest?.('[data-cell-currency]')) return;
+        const goldInp = e.target.closest('[data-gold-input]');
+        if (goldInp) {
+          const item = state.items.find((it) => it.id === goldInp.dataset.goldInput);
+          if (item && goldInp.value !== '') {
+            const nextGold = Math.max(0, parseFloat(goldInp.value) || 0);
+            if (nextGold !== (Number(item.goldCost) || 0)) { pushUndo(`edit "${item.name}" gold cost`); item.goldCost = nextGold; saveState(); }
+          }
+          editingGoldItemId = null; renderTable(); return;
+        }
+        const cellInp = e.target.closest('[data-cell-input]');
+        if (cellInp) {
+          const item = state.items.find((it) => it.id === cellInp.dataset.itemId);
+          if (item) {
+            if (cellInp.dataset.cellInput === 'name' && cellInp.value.trim() && cellInp.value.trim() !== item.name) {
+              pushUndo(`rename "${item.name}"`); item.name = cellInp.value.trim(); saveState();
+            } else if (cellInp.dataset.cellInput === 'notes') {
+              const nextNotes = cellInp.value.trim() || '—';
+              if (nextNotes !== (item.notes || '—')) { pushUndo(`edit "${item.name}" notes`); item.notes = nextNotes; saveState(); }
+            } else if (cellInp.dataset.cellInput === 'price') {
+              const nextPrice = Math.max(0, parseFloat(cellInp.value) || 0);
+              if (nextPrice !== (Number(item.basePrice) || 0)) { pushUndo(`edit "${item.name}" price`); item.basePrice = nextPrice; saveState(); }
+            }
+          }
+          editingCell = null; renderTable();
+        }
+      });
+
+      copySummaryBtn.addEventListener('click', () => {
+        const text = `${state.name}\n` + getSortedItems().map((it) => `${it.bought ? '[BOUGHT]' : '[PLANNED]'} ${it.name} — ${it.slot || 'Unslotted'} (${it.basePrice} ${it.baseCurrency})`).join('\n');
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showNotice(`Copied "${state.name}" checklist.`);
+        } catch (_) { showNotice('Could not copy checklist.', { sticky: true }); }
+      });
+
+      exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'poe2-shopping-lists.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showNotice('Exported shopping lists JSON.');
+      });
+
+      importJsonBtn.addEventListener('click', () => importJsonFile.click());
+      importJsonFile.addEventListener('change', () => {
+        const file = importJsonFile.files?.[0];
+        if (!file) return;
+        const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+        if (file.size > MAX_IMPORT_BYTES) {
+          showNotice('JSON file is too large (max 2 MB).', { sticky: true });
+          importJsonFile.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const sanitized = sanitizeAppData(JSON.parse(String(reader.result || '')));
+            if (!sanitized) { showNotice('Invalid shopping list JSON file.', { sticky: true }); return; }
+            pushUndo('import JSON');
+            appData = sanitized; state = getActiveList(); lastReplacementUndo = null;
+            saveState(); renderAll(); showNotice(`Imported ${appData.lists.length} shopping list(s).`);
+          } catch (_) { showNotice('Could not parse JSON file.', { sticky: true }); }
+          finally { importJsonFile.value = ''; }
+        };
+        reader.readAsText(file);
+      });
+
+      resetDemoBtn.addEventListener('click', () => {
+        pushUndo('reset defaults');
+        appData.activeListId = 'shopping-list';
+        appData.lists = [
+          {
+            id: 'shopping-list',
+            name: 'Shopping List',
+            rates: { chaosPerDiv: null, exaltedPerDiv: null },
+            budgetDiv: DEFAULT_STATE.budgetDiv,
+            budgetCurrency: DEFAULT_STATE.budgetCurrency,
+            items: cloneDefault(DEFAULT_STATE.items),
+          },
+        ];
+        state = getActiveList();
+        lastReplacementUndo = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        saveState();
+        closeDeleteListModal();
+        renderAll();
+        showNotice('Reset shopping list to defaults.');
+      });
+
+      formSlotPillsEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-slot]');
+        if (delBtn) { e.stopPropagation(); deleteCustomSlot(delBtn.dataset.deleteSlot); return; }
+        const pill = e.target.closest('[data-form-slot]');
+        if (!pill) return;
+        selectedFormSlot = selectedFormSlot === pill.dataset.formSlot ? '' : pill.dataset.formSlot;
+        renderFormSlotPills();
+        updateUniqueMatchHint();
+      });
+
+      let draggedSlotKey = null;
+      formSlotPillsEl.addEventListener('dragstart', (e) => {
+        const wrap = e.target.closest('[data-drag-slot]');
+        if (!wrap) return;
+        draggedSlotKey = wrap.dataset.dragSlot;
+        wrap.classList.add('opacity-40');
+        if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', draggedSlotKey); }
+      });
+      formSlotPillsEl.addEventListener('dragend', () => {
+        draggedSlotKey = null;
+        formSlotPillsEl.querySelectorAll('[data-drag-slot]').forEach((el) => el.classList.remove('opacity-40', 'ring-1', 'ring-emerald-400'));
+      });
+      formSlotPillsEl.addEventListener('dragover', (e) => {
+        const wrap = e.target.closest('[data-drag-slot]');
+        if (!wrap || !draggedSlotKey || wrap.dataset.dragSlot === draggedSlotKey) return;
+        e.preventDefault();
+        formSlotPillsEl.querySelectorAll('[data-drag-slot]').forEach((el) => el.classList.remove('ring-1', 'ring-emerald-400'));
+        wrap.classList.add('ring-1', 'ring-emerald-400');
+      });
+      formSlotPillsEl.addEventListener('dragleave', (e) => {
+        const wrap = e.target.closest('[data-drag-slot]');
+        if (wrap) wrap.classList.remove('ring-1', 'ring-emerald-400');
+      });
+      formSlotPillsEl.addEventListener('drop', (e) => {
+        const wrap = e.target.closest('[data-drag-slot]');
+        if (!wrap || !draggedSlotKey) return;
+        e.preventDefault();
+        const targetKey = wrap.dataset.dragSlot;
+        if (targetKey === draggedSlotKey) return;
+        const fromIdx = SLOTS.findIndex((s) => s.key === draggedSlotKey);
+        const toIdx = SLOTS.findIndex((s) => s.key === targetKey);
+        if (fromIdx === -1 || toIdx === -1) return;
+        const [moved] = SLOTS.splice(fromIdx, 1);
+        SLOTS.splice(toIdx, 0, moved);
+        SLOT_ORDER = new Map(SLOTS.map((s, i) => [s.key, i]));
+        hasCustomSlotOrder = true;
+        saveSlotOrder();
+        renderAll();
+      });
+
+      if (addCustomSlotBtn && customSlotInput) {
+        addCustomSlotBtn.addEventListener('click', () => { if (addCustomSlot(customSlotInput.value)) customSlotInput.value = ''; });
+        customSlotInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); if (addCustomSlot(customSlotInput.value)) customSlotInput.value = ''; }
+        });
+      }
+
+      if (resetSlotOrderBtn) resetSlotOrderBtn.addEventListener('click', resetSlotOrder);
+
+      if (sortBySelect) {
+        sortBySelect.addEventListener('change', () => { sortMode = sortBySelect.value || 'equip'; renderTable(); });
+      }
+
+      let savedTheme = 'emerald';
+      try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'emerald'; } catch (_) {}
+      applyTheme(savedTheme);
+
+      document.querySelectorAll('input[type="text"]').forEach((inp) => {
+        inp.setAttribute('autocomplete', 'off');
+        inp.setAttribute('autocorrect', 'off');
+        inp.setAttribute('autocapitalize', 'off');
+        inp.setAttribute('spellcheck', 'false');
+      });
+
+      if (itemNameInput && ITEM_CATALOG.length > 0) {
+        const randomItem = ITEM_CATALOG[Math.floor(Math.random() * ITEM_CATALOG.length)];
+        itemNameInput.placeholder = `e.g. ${randomItem.name}`;
+      }
+
+      updateCurrencyInputPolish();
+      updateUniqueMatchHint();
+      renderAll();
+      if (!document.body || document.body.children.length === 0) {
+        showNotice('Recovered empty view — try Reset Defaults or Import JSON.', { sticky: true });
+      }
+    })();
+  </script>
+</body>
+</html>
