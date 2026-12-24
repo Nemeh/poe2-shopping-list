@@ -1205,8 +1205,41 @@
         return '';
       }
 
+      const MINOR_ITEM_WORDS = new Set([
+        'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'nor', 'of', 'on', 'or', 'the', 'to', 'up', 'yet',
+      ]);
+
       function formatItemName(name) {
-        return String(name || '').trim().replace(/\s+/g, ' ');
+        const cleaned = String(name || '').trim().replace(/\s+/g, ' ');
+        if (!cleaned) return '';
+
+        const tokens = cleaned.split(' ');
+        return tokens
+          .map((token, idx) => {
+            const isFirst = idx === 0;
+            const isLast = idx === tokens.length - 1;
+            const prevEndsWithBreak = idx > 0 && /[:—–-]$/.test(tokens[idx - 1]);
+            const lower = token.toLowerCase();
+
+            const parts = token.split(/([’'-])/);
+            const cased = parts
+              .map((part, pIdx) => {
+                if (part === '’' || part === "'" || part === '-') return part;
+                if (!part) return '';
+                const prevSep = pIdx > 0 ? parts[pIdx - 1] : '';
+                if ((prevSep === '’' || prevSep === "'") && part.toLowerCase() === 's') {
+                  return 's';
+                }
+                return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+              })
+              .join('');
+
+            if (!isFirst && !isLast && !prevEndsWithBreak && MINOR_ITEM_WORDS.has(lower)) {
+              return lower;
+            }
+            return cased;
+          })
+          .join(' ');
       }
 
       function findAugmentMatches(rawQuery) {
